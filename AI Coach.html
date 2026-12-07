@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Coach</title>
+<style>
+:root{--bg:#100B20;--card:#1C1433;--ink:#fff;--mut:#b4aecb;--line:#2e2455;--pri:#7138D8;--sky:#A78BFA;--soft:#2b2050;--navy:#150e2b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:var(--bg)}
+
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+button{font:inherit;cursor:pointer;border:0;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .25s,background .25s}button:active{transform:scale(.94)}
+.app{display:flex;min-height:100vh}
+.side{width:230px;padding:20px 14px;background:var(--navy);border-right:1px solid var(--line);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin:0 8px 18px}
+.logo b{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--sky),var(--pri));display:grid;place-items:center;font-size:18px}
+.nav{background:none;color:#b4aecb;text-align:left;padding:11px 12px;border-radius:12px;display:flex;gap:10px;align-items:center;font-weight:600;transition:.2s}
+.nav:hover{background:#ffffff12}.nav.on{background:var(--pri);color:#fff;box-shadow:0 0 18px #7138D88c}
+.main{flex:1;min-width:0;padding:22px;max-width:1080px;margin:0 auto;width:100%}
+.top{display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{background:none;padding:6px 12px;border-radius:9px;font-weight:700;color:var(--mut)}.seg button.on{background:var(--pri);color:#fff;box-shadow:0 0 12px #7138D88c}
+.hero{background:linear-gradient(135deg,#2a1560,#7138D8 70%,#A78BFA);color:#fff;border-radius:20px;padding:20px 22px;position:relative;overflow:hidden;animation:up .5s;box-shadow:0 8px 24px #7138D84d}
+.hero h1{margin:0 0 4px;font-size:clamp(20px,3.3vw,29px)}.hero p{margin:0 0 12px;opacity:.9;font-size:15px}
+.hero:after{content:"";position:absolute;right:18px;bottom:-8px;font-size:84px;opacity:.2}
+.btn{background:#fff;color:#2a1560;padding:8px 14px;border-radius:11px;font-weight:700;font-size:14px;margin-right:6px}.btn:hover{box-shadow:0 0 16px #ffffff66}
+.btn.g{background:#ffffff26;color:#fff}
+.sec{margin:20px 0 10px;font-size:18px;font-weight:800}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;transition:.25s;animation:up .5s;box-shadow:0 4px 16px #00000040}
+.card.hv{cursor:pointer}.card.hv:hover{transform:translateY(-3px);border-color:var(--pri);box-shadow:0 10px 26px #7138D850}.card.hv:active{transform:scale(.97)}
+.ic{width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:22px;margin-bottom:10px}.ic.sm{width:36px;height:36px;border-radius:11px;font-size:18px;margin-bottom:8px}.sgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sc{padding:12px}.sc b{font-size:14px;display:block;line-height:1.25}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--pri));border-radius:9px;transition:width .8s}
+.mut{color:var(--mut);font-size:14px}.big{font-size:30px;font-weight:800}
+.tutor{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px;box-shadow:0 4px 16px #00000040}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.pill{padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--sky);font-size:12px;font-weight:700;white-space:nowrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tab{background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:20px;white-space:nowrap;font-weight:600}.tab.on{background:var(--pri);color:#fff;border-color:var(--pri);box-shadow:0 0 14px #7138D88c}
+.chat{height:min(56vh,520px);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;animation:up .3s}
+.msg.u{align-self:flex-end;background:var(--pri);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.msg ol{margin:8px 0;padding-left:20px}.msg li{margin:4px 0}
+.ans{background:var(--card);border-left:4px solid var(--sky);padding:8px 12px;border-radius:8px;font-weight:700}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--pri);animation:b 1s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:14px;font-size:14px;transition:.2s}.chip:hover{border-color:var(--sky);background:var(--soft)}
+.inp{display:flex;gap:8px}.inp input{flex:1;min-width:0;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.send{background:var(--pri);color:#fff;padding:0 20px;border-radius:14px;font-weight:700;box-shadow:0 0 14px #7138D866}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);padding:12px;border-radius:12px;margin-top:8px;font-weight:600}
+.opt.ok{border-color:#16a34a;background:#16a34a22}.opt.no{border-color:#dc2626;background:#dc262622}
+.tb{display:none}.pg{animation:up .35s}.inp input:focus{outline:0;border-color:var(--sky);box-shadow:0 0 0 3px #A78BFA33}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes b{50%{transform:translateY(-5px);opacity:.4}}
+@media(max-width:860px){
+.side{display:none}.main{padding:14px 14px calc(84px + env(safe-area-inset-bottom,0px))}
+.tb{display:flex;position:fixed;left:0;right:0;bottom:0;background:#150e2bf2;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5;gap:4px}
+.tb button{flex:1;background:none;color:#b4aecb;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;gap:2px;padding:6px 4px;border-radius:12px}.tb button.on{color:#fff;background:var(--pri);box-shadow:0 0 16px #7138D8a6}
+.tb span{font-size:20px}.hero{padding:16px}.chat{height:calc(100dvh - 400px);min-height:260px}.sgrid{grid-template-columns:1fr 1fr}.sgrid .sc:last-child:nth-child(odd){grid-column:span 2}}
+.sub{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}.sub>*{flex:none}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 0 12px #7138D888}
+.fc{perspective:1100px;margin:12px 0}.fi{position:relative;height:260px;transition:transform .65s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer}.fi.f{transform:rotateY(180deg)}
+.ff,.fk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:18px;display:flex;flex-direction:column;justify-content:center;text-align:center;border:1px solid var(--line);overflow:auto}
+.ff{background:linear-gradient(145deg,var(--card),#2a1d4d);box-shadow:0 8px 28px #7138D840}.fk{background:linear-gradient(145deg,#3a1d86,var(--pri));transform:rotateY(180deg);color:#fff;box-shadow:0 0 28px #7138D88c}
+.fq{font-size:18px;font-weight:700}.fs{font-size:14px;margin-top:8px;opacity:.92}
+.acts{display:flex;gap:10px}.acts button{flex:1;padding:12px;border-radius:14px;font-weight:700}.acts .no2{background:var(--soft);color:var(--sky)}.acts .ok2{background:var(--pri);color:#fff;box-shadow:0 0 14px #7138D866}.acts button:disabled{opacity:.4;box-shadow:none}
+.opt.sel{border-color:var(--sky);box-shadow:0 0 12px #A78BFA55}.opt b{color:var(--sky);margin-right:10px}
+.res{padding:10px 12px;border-radius:12px;margin-top:10px;font-weight:700}.res.ok{background:#16a34a2e}.res.no{background:#dc26262e}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.ach .card{text-align:center;padding:12px}.ach .off{opacity:.35;filter:grayscale(1)}
+.dem{font-size:12px;color:var(--mut);margin:8px 0}
+.send:disabled{box-shadow:none}
+/* AI Coach design system v2: glass, large radii, floating nav */
+:root{--r:26px}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 85% 0,#7138D838,transparent),radial-gradient(50% 40% at 0 100%,#A78BFA22,transparent)}
+.card{background:rgba(28,20,51,.7);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border:1px solid rgba(167,139,250,.16);border-radius:var(--r);padding:16px;box-shadow:0 10px 30px #0006,inset 0 1px 0 #ffffff14}
+.sc{border-radius:24px}.chat{border-radius:28px}.msg{border-radius:22px}.opt{border-radius:18px}.ff,.fk{border-radius:28px}
+.tab,.chip,.send,.acts button,.seg,.seg button{border-radius:999px}
+.inp input{border-radius:999px;padding:13px 18px}
+.main{padding:18px 16px calc(112px + env(safe-area-inset-bottom,0px))}
+.side{display:none!important}
+.h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0}
+.tb{display:flex!important;position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 24px));padding:8px;border-radius:32px;background:rgba(28,20,51,.62);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(167,139,250,.25);box-shadow:0 14px 40px #000a,0 0 30px #7138D833;z-index:20;gap:4px}
+.tb button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;background:none;color:#b4aecb;padding:8px 4px;border-radius:24px}
+.tb span{font-size:20px}
+.tb button.on{color:#fff;background:linear-gradient(135deg,#7138D8,#9b6bf2);box-shadow:0 0 22px #7138D8bb}
+.orb{border-radius:50%;margin:6px auto 0;position:relative;background:radial-gradient(circle at 35% 30%,#efe8ff,#A78BFA 32%,#7138D8 62%,#2a1560);box-shadow:0 0 50px #7138D8aa,0 0 110px #A78BFA55;animation:fl 4s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;border-radius:50%;border:1.5px solid #A78BFA88;border-top-color:transparent;inset:-14px;animation:sp 8s linear infinite}
+.orb:after{inset:-28px;border-color:#7138D877;border-bottom-color:transparent;animation-duration:12s;animation-direction:reverse}
+.aic{text-align:center;padding:30px 16px 20px;overflow:hidden}
+.askb{display:flex;align-items:center;gap:10px;width:100%;margin-top:18px;padding:14px 18px;border-radius:999px;background:#ffffff12;border:1px solid #A78BFA55;color:var(--mut);text-align:left;box-shadow:0 0 22px #7138D833}
+.askb:hover{box-shadow:0 0 28px #7138D877}
+.stepper button{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--sky);font-weight:800}
+.hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.hs>*{flex:0 0 min(240px,72%);scroll-snap-align:start}
+@keyframes fl{50%{transform:translateY(-8px)}}@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* AI Core redesign */
+body{overflow-x:hidden}.main{overflow-x:clip}
+.orbw{display:grid;place-items:center;padding:calc(var(--s)*.14) 0;animation:pop .9s cubic-bezier(.2,.8,.2,1)}
+.orb{margin:0;animation:fl 4s ease-in-out infinite}
+.orb:before{inset:calc(var(--s)*-.12)}.orb:after{inset:calc(var(--s)*-.24)}
+.orb.think{animation:fl 1.2s ease-in-out infinite;box-shadow:0 0 70px #7138D8,0 0 150px #A78BFA99}.orb.think:before{animation-duration:1.5s}.orb.think:after{animation-duration:2.4s}
+.orb.talk{animation:tk .9s ease-in-out infinite}
+@keyframes pop{from{transform:scale(.5);opacity:0}}@keyframes tk{50%{transform:scale(1.07);box-shadow:0 0 80px #7138D8,0 0 150px #A78BFA88}}
+.ac{display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 190px);min-height:calc(100dvh - 190px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.hero-ai{text-align:center;padding:8px 0 0}
+.st:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#A78BFA;margin-right:6px;box-shadow:0 0 8px #A78BFA}
+.ahead{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:8;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:28px;background:rgba(28,20,51,.7);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid #A78BFA33;box-shadow:0 8px 24px #0006}
+.ahead .orbw{padding:6px}
+.spill{background:var(--soft);color:var(--sky);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa button{padding:14px 8px;border-radius:24px;background:rgba(28,20,51,.7);border:1px solid #A78BFA33;font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;box-shadow:0 6px 20px #0004}.qa button:hover{box-shadow:0 0 22px #7138D877;border-color:#A78BFA88}
+.um{align-self:flex-end;max-width:82%;padding:10px 14px;border-radius:22px 22px 6px 22px;background:linear-gradient(135deg,#7138D8,#8f5cf0);color:#fff;box-shadow:0 6px 20px #7138D855;overflow-wrap:anywhere;animation:up .3s}
+.thumb{display:block;max-width:100%;height:90px;object-fit:cover;border-radius:14px;margin-bottom:6px}
+.am{align-self:stretch;padding:14px;border-radius:24px 24px 24px 8px;overflow-wrap:anywhere}
+.who{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--sky);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sky);box-shadow:0 0 10px var(--sky)}
+.stp{display:flex;gap:10px;margin:10px 0;animation:up .4s}
+.stp i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--sky);font:700 12px/24px system-ui,sans-serif;text-align:center}
+.fm{display:block;margin-top:6px;padding:8px 12px;border-radius:14px;background:#0b0716;border:1px solid #A78BFA33;color:#eadfff;font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:nowrap}
+.ans{margin-top:10px;padding:10px 14px;border-radius:18px;background:linear-gradient(135deg,#7138D833,#A78BFA22);border:1px solid #A78BFA55;border-left:1px solid #A78BFA55;box-shadow:0 0 22px #7138D833;animation:up .4s}
+.compw{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9;margin-top:auto}
+.comp{display:flex;align-items:center;gap:6px;padding:7px;border-radius:999px;background:rgba(28,20,51,.78);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid #A78BFA40;box-shadow:0 12px 34px #000a,0 0 24px #7138D833}
+.comp input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:16px;padding:10px 6px;font-family:inherit}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--sky);flex:none;display:grid;place-items:center;font-size:18px}.ib.sm{width:34px;height:34px;font-size:15px}
+.go{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7138D8,#9b6bf2);color:#fff;font-size:20px;font-weight:800;box-shadow:0 0 18px #7138D88c;flex:none}.go:disabled{opacity:.35;box-shadow:none}
+.pv{display:inline-flex;align-items:flex-start;gap:6px;margin-bottom:8px;padding:6px;border-radius:18px;background:rgba(28,20,51,.85);border:1px solid #A78BFA40}.pv img{height:56px;border-radius:12px}.pv button{background:var(--soft);color:var(--sky);width:24px;height:24px;border-radius:50%;font-size:12px}
+.toast{margin-bottom:8px;padding:8px 14px;border-radius:999px;background:rgba(28,20,51,.9);border:1px solid #A78BFA55;font-size:13px;display:inline-block;animation:up .3s}
+.kb .tb{display:none!important}.kb .compw{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+/* icons + pets */
+.ico{display:inline-block;vertical-align:-.22em;flex:none;color:var(--sky)}
+.ic svg{width:22px;height:22px;filter:drop-shadow(0 0 6px #A78BFA88)}.ic.sm svg{width:19px;height:19px}.ib svg{width:20px;height:20px}
+.tab.on .ico,.tb button .ico,.nav.on .ico,.chip.on .ico,.send .ico,.go .ico,.spill .ico{color:inherit}
+.ach .card svg{display:block;margin:0 auto 4px;width:26px;height:26px}
+.pet{overflow:visible;max-width:100%;height:auto}.pet.fl{animation:fl 4s ease-in-out infinite}.pet .eye{transform-box:fill-box;transform-origin:center;animation:bk 5s infinite}
+@keyframes bk{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.stage{display:grid;place-items:center;position:relative;padding:10px;overflow:hidden}.stage:before{content:"";position:absolute;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#7138D88c,transparent 70%);filter:blur(12px)}.stage>*{position:relative}
+.av{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#7138D8,#A78BFA);display:grid;place-items:center;font-size:26px;font-weight:800;box-shadow:0 0 22px #7138D888;flex:none}
+.lvb{padding:4px 14px;border-radius:999px;background:linear-gradient(135deg,#7138D8,#9b6bf2);font-weight:800;font-size:13px;box-shadow:0 0 14px #7138D888}
+.inpt{width:100%;padding:12px 16px;border-radius:999px;background:#ffffff12;border:1px solid #A78BFA40;color:var(--ink);font-size:16px;font-family:inherit;outline:0}.inpt:focus{border-color:var(--sky);box-shadow:0 0 0 3px #A78BFA33}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.pc{text-align:center;padding:12px 8px}.pc.sel{border-color:var(--sky);box-shadow:0 0 22px #7138D888}
+.swr{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px #ffffff30}.sw.on{border-color:#fff;box-shadow:0 0 16px #A78BFA}
+.chip.lockd{opacity:.5}.chip:disabled{cursor:not-allowed}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr 1fr}}
+/* desktop + tablet layout */
+.hg{display:flex;flex-direction:column;gap:14px}.col{display:contents}.hg .sec{margin:0 0 10px}
+.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o9{order:9}.o10{order:10}
+.petb{display:flex;align-items:center;gap:14px}.petb .pet{flex:none}
+.trow{display:flex;align-items:center;gap:10px;padding:8px 0}.tk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);flex:none}.tk.ok{background:#16a34a33}.tk.ok .ico{color:#6ee7a0}
+.sc.ent{background:linear-gradient(135deg,#7138D84d,#1C143399);border-color:#A78BFA66}
+.pfg{display:flex;flex-direction:column;gap:14px}.pc1,.pc2{display:contents}.sg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.edg{display:block}.edl{margin-bottom:12px}
+.tw{display:block}.tside{display:none}
+.ts{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:18px;background:none;width:100%}.ts span{min-width:0;flex:1}.ts small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ts.on{background:var(--soft);box-shadow:inset 0 0 0 1px #A78BFA55}.ts i{font-style:normal;background:var(--pri);border-radius:999px;font-size:11px;padding:2px 8px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.sh .logo{margin:0}
+.nav{white-space:nowrap}.nav .nl{overflow:hidden}
+.sbp{display:flex;align-items:center;gap:10px;padding:8px;border-radius:22px;background:#ffffff0d;border:1px solid #A78BFA2a;color:#fff;text-align:left;min-width:0}.sbp small{display:block;color:var(--mut)}.sbp.on{box-shadow:0 0 18px #7138D866;border-color:#A78BFA88}.sbp b{display:block;overflow:hidden;text-overflow:ellipsis}
+.av.sm{width:40px;height:40px;font-size:18px}
+.entw{max-width:860px;margin:0 auto}
+@media(min-width:600px) and (max-width:1023px){.sgrid{grid-template-columns:repeat(3,1fr)}.main{max-width:780px}.hs{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.hs>*{flex:none}}
+@media(hover:hover){.send:hover,.go:hover{filter:brightness(1.12);box-shadow:0 0 24px #7138D8cc}.chip:hover,.tab:hover,.ts:hover,.spill:hover{background:var(--soft);border-color:var(--sky)}.ib:hover{background:#3a2a6a}.sbp:hover{background:#ffffff18}}
+@media(min-width:1024px){
+.app .side{display:flex!important;width:248px;flex:none;padding:20px 14px;transition:width .3s cubic-bezier(.4,.2,.2,1);overflow:hidden}
+.app .side.col{width:82px}.side.col .nl,.side.col .lt{display:none}.side.col .nav{justify-content:center;padding:12px 0}.side.col .sh{flex-direction:column;gap:12px}.side.col .sbp{justify-content:center;padding:6px}
+.app .tb{display:none!important}
+.main{max-width:1320px;padding:28px 36px 48px}
+.top .logo,.top .ib{display:none!important}.top{margin-bottom:18px}
+.hg{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.hg .sgrid{grid-template-columns:repeat(3,1fr)}
+.hg .hs{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.hg .hs>*{flex:none}
+.aic{display:grid;grid-template-columns:170px 1fr;column-gap:28px;text-align:left;align-items:center;padding:28px}.aic .orbw{grid-row:1/4}.aic>div{margin-top:0!important}.aic .askb{margin-top:14px}
+.pfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}.pc1,.pc2{display:flex;flex-direction:column;gap:16px;min-width:0}.pc2{position:sticky;top:24px}
+.pgrid{grid-template-columns:repeat(4,1fr);gap:16px}
+.edg{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}.edl{position:sticky;top:24px;margin:0}.edl .stage{padding:26px}
+.tw{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
+.tside{display:flex;flex-direction:column;gap:4px;position:sticky;top:24px;padding:12px}
+.ac{max-width:860px;width:100%;margin:0 auto;min-height:calc(100vh - 110px)}.ac .sub{display:none}.spill{display:none}
+.ahead{top:12px}.compw{bottom:16px}.kb .compw{bottom:16px}
+.qa{grid-template-columns:repeat(4,1fr)}
+.fc,.acts{max-width:600px;margin-left:auto;margin-right:auto}.fi{height:280px}
+}
+@media(min-width:1100px){.pgrid{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:1600px){.main{max-width:1440px}}
+/* learning-first UX */
+.o8{order:8}
+.hero2{background:linear-gradient(135deg,#2a1560,#7138D8);border-color:#A78BFA66;padding:22px;box-shadow:0 12px 36px #7138D855}
+.cta{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#2a1560;font-weight:800;font-size:17px;padding:14px 26px;border-radius:999px;margin-top:16px;box-shadow:0 8px 24px #0006}.cta .ico{color:#2a1560}.cta:hover{transform:translateY(-2px);box-shadow:0 12px 30px #000a}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.path span{font-size:12px;padding:4px 10px;border-radius:999px;background:#ffffff1a;color:#e6dcff}.path span.on{background:#fff;color:#2a1560;font-weight:700}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:14px;font-size:14px}.crumb button{background:none;color:var(--sky);padding:4px 6px;border-radius:8px}.crumb i{font-style:normal;color:var(--mut);margin:0 2px}.crumb b{padding:4px 6px}
+.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.ob{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 16px}.obc{width:min(560px,100%);padding:24px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.chip.big{padding:12px 18px;font-size:16px}
+.feats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.feats span{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px}
+.stepper .big{min-width:56px;text-align:center}
+/* visual direction: deep violet + light lavender cards */
+body:before{background:radial-gradient(70% 45% at 85% -5%,#7138D85c,transparent),radial-gradient(60% 50% at 0 100%,#A78BFA38,transparent)}
+.card.light{background:linear-gradient(180deg,#F7F3FF,#E9E0FF);color:#1b1233;border-color:#ffffff55;box-shadow:0 12px 32px #0007,inset 0 1px 0 #fff}
+.light .mut{color:#65588d}.light .ico{color:#7138D8}.light .chip{background:#fff;color:#4b2aa0;border-color:#d8cbf8}.light .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}.light .chip.on .ico{color:#fff}.light .ib{background:#e3d8fb;color:#4b2aa0}.light .bar{background:#d9ccf7}.light .tk{background:#e3d8fb}.light .tk.ok{background:#bdf0cf}.light .tk.ok .ico{color:#17803f}.light .row{border-color:#d8cbf8}.light .ic{background:#e3d8fb}.light .big{color:#1b1233}.light .pill{background:#e3d8fb;color:#4b2aa0}.light .ck{border-color:#7138D8}.light .er{border-color:#d8cbf8}.light .trow .chip{background:#fff}
+.light .ring-t{color:#1b1233}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.wdc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:14px}.wdc small{font-size:11px;color:#65588d}.wdc.today{background:#7138D81f}
+.dn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600}.today .dn{background:var(--pri);color:#fff;box-shadow:0 0 14px #7138D8aa}
+.dots{display:flex;gap:3px;height:6px}.dots i{width:6px;height:6px;border-radius:50%}
+.calh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}.calg{display:grid;gap:16px;grid-template-columns:1fr}.calr{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wh{text-align:center;font-size:12px;color:#65588d;padding:4px 0}
+.dc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0;border-radius:14px;background:none;color:inherit;min-height:52px}.dc.out{opacity:.35}.dc.sel{background:#7138D81f;box-shadow:inset 0 0 0 2px #7138D8}.dc:hover{background:#7138D81a}
+.wr{display:flex;gap:12px;padding:10px;border-radius:18px;margin-bottom:6px;background:#ffffff99;cursor:pointer}.wr.today{box-shadow:inset 0 0 0 2px #7138D866}.wr.sel{box-shadow:inset 0 0 0 2px #7138D8}.wdn{display:flex;flex-direction:column;align-items:center;min-width:34px}.wdn small{color:#65588d}
+.ec{display:block;font-size:13px;padding:4px 10px;margin-bottom:4px;border-radius:999px;background:#fff;border-left:4px solid var(--c)}
+.er{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.er:last-child{border:0}.eacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--sky);display:grid;place-items:center;flex:none;background:none;color:#fff;margin-top:1px}.ck.on{background:var(--pri);border-color:var(--pri)}.ck:disabled{opacity:.8;cursor:default}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.entw:has(.calw){max-width:1120px}
+@media(min-width:1024px){.calg{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.dc{min-height:60px}}
+/* deep violet direction */
+body:before{background:radial-gradient(80% 50% at 85% -8%,#7138D8b0,transparent 62%),radial-gradient(60% 45% at 0 100%,#A78BFA55,transparent),linear-gradient(180deg,#27145f 0,#170e38 52%,#100B20 100%)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect,useRef}=React;
+const h=htm.bind(React.createElement);
+const D={
+ru:{nav:['Главная','Подготовка','ИИ-репетитор','Профиль'],hi:'Добро пожаловать в AI Coach',sub:'Твой умный помощник на пути к гранту',ask:'Спросить ИИ',test:'Пробный тест',tut:'ИИ-репетитор',tutd:'Объясняет решения пошагово и простым языком. Выбери предмет и задай вопрос.',subs:'Выбери предмет',ent:'Подготовка к ЕНТ',stat:'Твоя статистика',topics:'Изучено тем',tests:'Пройдено тестов',avg:'Средний результат',rec:'Последние занятия',ph:'Задай вопрос по предмету…',send:'Отправить',hint:'Быстрые вопросы',hello:'Привет! Я AI Coach. Выбери подсказку или напиши свой вопрос.',fb:'Это демо-версия: я знаю пока ограниченный набор тем. Попробуй одну из быстрых подсказок ниже — позже здесь появится настоящий ИИ.',ans:'Ответ',struct:'Структура ЕНТ',pts:'баллов',start:'Начать мини-тест',next:'Дальше',fin:'Завершить',res:'Результат',again:'Пройти снова',sc:'Баллы за пробные ЕНТ',bs:'Прогресс по предметам',goal:'Цель: 100+ баллов и грант',now:'только что',q:'Вопрос'},
+kk:{nav:['Басты бет','Дайындық','ЖИ-репетитор','Профиль'],hi:'AI Coach-қа қош келдің',sub:'Грантқа апаратын ақылды көмекшің',ask:'ЖИ-ден сұрау',test:'Сынақ тест',tut:'ЖИ-репетитор',tutd:'Шешімді қадамдап, қарапайым тілмен түсіндіреді. Пәнді таңдап, сұрақ қой.',subs:'Пәнді таңда',ent:'ҰБТ-ға дайындық',stat:'Сенің статистикаң',topics:'Меңгерілген тақырып',tests:'Өтілген тест',avg:'Орташа нәтиже',rec:'Соңғы сабақтар',ph:'Пән бойынша сұрақ қой…',send:'Жіберу',hint:'Жылдам сұрақтар',hello:'Сәлем! Мен AI Coach-пын. Төмендегі сұрақтардың бірін таңда немесе өзіңдікін жаз.',fb:'Бұл — демо нұсқа: әзірге тақырыптар саны шектеулі. Төмендегі жылдам сұрақтарды байқап көр — кейін мұнда нағыз ЖИ болады.',ans:'Жауап',struct:'ҰБТ құрылымы',pts:'балл',start:'Мини-тестті бастау',next:'Келесі',fin:'Аяқтау',res:'Нәтиже',again:'Қайта өту',sc:'Сынақ ҰБТ балдары',bs:'Пәндер бойынша прогресс',goal:'Мақсат: 100+ балл және грант',now:'жаңа ғана',q:'Сұрақ'}};
+const S=[
+{id:'math',i:'ruler',ru:'Математика',kk:'Математика'},
+{id:'phys',i:'atom',ru:'Физика',kk:'Физика'},
+{id:'hist',i:'landmark',ru:'История Казахстана',kk:'Қазақстан тарихы'},
+{id:'read',i:'bookopen',ru:'Грамотность чтения',kk:'Оқу сауаттылығы'},
+{id:'mlit',i:'calculator',ru:'Математическая грамотность',kk:'Математикалық сауаттылық'}];
+const KB={
+math:[
+{k:['квадрат','x²','теңдеу','дискр'],ru:{q:'Как решить x² − 5x + 6 = 0?',t:'Квадратное уравнение',s:['Выпиши коэффициенты: a = 1, b = −5, c = 6.','Найди дискриминант: D = b² − 4ac = 25 − 24 = 1.','Так как D > 0, корня два: x = (5 ± 1) / 2.','Считаем: x₁ = 3, x₂ = 2.'],a:'x = 2 и x = 3'},kk:{q:'x² − 5x + 6 = 0 теңдеуін қалай шешемін?',t:'Квадрат теңдеу',s:['Коэффициенттерді жаз: a = 1, b = −5, c = 6.','Дискриминант: D = b² − 4ac = 25 − 24 = 1.','D > 0 болғандықтан, екі түбір бар: x = (5 ± 1) / 2.','Есептейміз: x₁ = 3, x₂ = 2.'],a:'x = 2 және x = 3'}},
+{k:['процент','%','пайыз'],ru:{q:'Как найти 15% от 240?',t:'Процент от числа',s:['Переведи проценты в дробь: 15% = 0,15.','Умножь число на дробь: 240 · 0,15.','240 · 0,15 = 36.'],a:'36'},kk:{q:'240-тың 15%-ын қалай табамын?',t:'Саннан пайыз табу',s:['Пайызды бөлшекке айналдыр: 15% = 0,15.','Санды бөлшекке көбейт: 240 · 0,15.','240 · 0,15 = 36.'],a:'36'}}],
+phys:[{k:['ньютон','сила','күш','ускорение','үдеу'],ru:{q:'Тело 2 кг, сила 10 Н. Какое ускорение?',t:'Второй закон Ньютона',s:['Запиши закон: F = m · a, значит a = F / m.','Подставь: m = 2 кг, F = 10 Н.','a = 10 / 2 = 5.'],a:'a = 5 м/с²'},kk:{q:'Дене массасы 2 кг, күш 10 Н. Үдеуі қанша?',t:'Ньютонның екінші заңы',s:['Заңды жаз: F = m · a, яғни a = F / m.','Қойып есепте: m = 2 кг, F = 10 Н.','a = 10 / 2 = 5.'],a:'a = 5 м/с²'}}],
+hist:[{k:['ханств','хан','қанды'],ru:{q:'Когда образовалось Казахское ханство?',t:'Казахское ханство',s:['В середине XV века часть кочевых племён откочевала от хана Абулхаира.','Их возглавили султаны Керей и Жанибек.','Они обосновались в Семиречье (Моголистан).'],a:'1465 год'},kk:{q:'Қазақ хандығы қашан құрылды?',t:'Қазақ хандығы',s:['XV ғасырдың ортасында көшпелі тайпалардың бір бөлігі Әбілқайыр ханнан бөлініп кетті.','Оларды Керей мен Жәнібек сұлтандар басқарды.','Олар Жетісуға (Моғолстан) қоныстанды.'],a:'1465 жыл'}}],
+read:[{k:['главн','мысль','негізгі','ой'],ru:{q:'Как найти главную мысль текста?',t:'Главная мысль текста',s:['Прочитай заголовок и первый абзац.','Выдели ключевые слова, которые повторяются.','Прочитай последний абзац: там часто вывод.','Сформулируй мысль одним предложением.'],a:'Главная мысль — вывод автора, а не пересказ'},kk:{q:'Мәтіннің негізгі ойын қалай табамын?',t:'Мәтіннің негізгі ойы',s:['Тақырыбы мен бірінші абзацты оқы.','Қайталанатын кілт сөздерді бөліп ал.','Соңғы абзацты оқы: көбіне қорытынды сонда.','Ойды бір сөйлеммен тұжырымда.'],a:'Негізгі ой — автордың қорытындысы, мазмұндау емес'}}],
+mlit:[{k:['цена','выросла','баға','өсті'],ru:{q:'Цена выросла с 800 до 1000 ₸. На сколько %?',t:'Рост в процентах',s:['Найди разницу: 1000 − 800 = 200.','Раздели на старую цену: 200 / 800 = 0,25.','Переведи в проценты: 0,25 · 100 = 25.'],a:'на 25%'},kk:{q:'Баға 800-ден 1000 ₸-ге өсті. Неше пайызға?',t:'Пайыздық өсім',s:['Айырмасын тап: 1000 − 800 = 200.','Ескі бағаға бөл: 200 / 800 = 0,25.','Пайызға айналдыр: 0,25 · 100 = 25.'],a:'25%-ға'}}]};
+const ENT=[['scroll','История Казахстана','Қазақстан тарихы',20],['bookopen','Грамотность чтения','Оқу сауаттылығы',10],['calculator','Матем. грамотность','Матем. сауаттылық',10],['target','2 профильных предмета','2 бейіндік пән',80]];
+const sub=id=>S.find(x=>x.id===id);
+
+const HL={ru:{hi:'Привет!',ready:'Готов к новому дню подготовки?',ai:'AI Coach',aid:'Объясню тему, разберу задачу и составлю план',ask:'Спроси AI Coach о чём угодно',goal:'Твоя цель на ЕНТ',now:'Последний пробный',demo:'демо-данные',mission:'Миссия дня',mdone:'Выполнено',mtodo:'Реши вопрос дня: это займёт минуту',go:'Начать',recs:'Рекомендации ИИ',r1:n=>`Повтори ошибки: ${n}`,r2:'Вопрос дня ждёт тебя',r3:s=>`Потренируй предмет: ${s}`,prog:'Прогресс обучения',avg:'Средний уровень предметов'},
+kk:{hi:'Сәлем!',ready:'Дайындықтың жаңа күніне дайынсың ба?',ai:'AI Coach',aid:'Тақырыпты түсіндіріп, есепті талдап, жоспар құрамын',ask:'AI Coach-қа кез келген сұрақ қой',goal:'ҰБТ-дағы мақсатың',now:'Соңғы сынақ',demo:'демо-деректер',mission:'Күн миссиясы',mdone:'Орындалды',mtodo:'Күн сұрағын шеш: бір минут жеткілікті',go:'Бастау',recs:'ЖИ ұсыныстары',r1:n=>`Қателерді қайтала: ${n}`,r2:'Күн сұрағы сені күтіп тұр',r3:s=>`Пәнді жаттықтыр: ${s}`,prog:'Оқу прогресі',avg:'Пәндердің орташа деңгейі'}};
+const ls=()=>{try{return JSON.parse(localStorage.getItem('aicoach_v1'))||{}}catch(e){return{}}};
+function Orb({size=120,mode=''}){return h`<div className="orbw" style=${{'--s':size+'px'}}><div className=${'orb '+mode} style=${{width:size,height:size}}></div></div>`}
+function Ring({v,size=84,children}){const r=size/2-7,c=2*Math.PI*r;return h`<div style=${{position:'relative',width:size,height:size,flex:'none'}}><svg width=${size} height=${size} style=${{transform:'rotate(-90deg)'}}><circle cx=${size/2} cy=${size/2} r=${r} fill="none" stroke="var(--soft)" strokeWidth="7"/><circle cx=${size/2} cy=${size/2} r=${r} fill="none" stroke="var(--sky)" strokeWidth="7" strokeLinecap="round" strokeDasharray=${c} strokeDashoffset=${c*(1-Math.min(v,100)/100)} style=${{transition:'stroke-dashoffset 1s',filter:'drop-shadow(0 0 6px #A78BFA)'}}/></svg><div style=${{position:'absolute',inset:0,display:'grid',placeItems:'center',fontWeight:800}}>${children}</div></div>`}
+
+const HX={ru:{hi:'Привет',sub:t=>`Подготовка к ЕНТ · цель ${t} баллов`,next:'Следующее занятие',begin:'Начать занятие',cont:'Продолжить подготовку',alldone:'Все уроки плана пройдены',plan:'План на сегодня',ready:'Готовность к ЕНТ',readyn:'Считается из пройденных уроков и точности тестов',goal:t=>`Цель: ${t} баллов`,les:'уроков',errs:'Последние ошибки',noerr:'Ошибок для разбора нет',review:'Разобрать',askai:'Спросить ИИ',lt:'Результат последнего теста',nt:'Тестов пока нет',dt:'Пройти тест',prof:'Профильные предметы',all:'Все предметы',ai:'ИИ-репетитор',aid:'Задай вопрос по любой теме',dm:'Демо: отвечает по материалам приложения',daily:'Вопрос дня',errp:'Разбор ошибок',min:'мин',open:'Открыть'},
+kk:{hi:'Сәлем',sub:t=>`ҰБТ-ға дайындық · мақсат ${t} балл`,next:'Келесі сабақ',begin:'Сабақты бастау',cont:'Дайындықты жалғастыру',alldone:'Жоспардағы барлық сабақ өтілді',plan:'Бүгінгі жоспар',ready:'ҰБТ-ға дайындық деңгейі',readyn:'Өтілген сабақтар мен тест дәлдігінен есептеледі',goal:t=>`Мақсат: ${t} балл`,les:'сабақ',errs:'Соңғы қателер',noerr:'Талдайтын қате жоқ',review:'Талдау',askai:'ЖИ-ден сұрау',lt:'Соңғы тест нәтижесі',nt:'Тест әлі жоқ',dt:'Тест тапсыру',prof:'Бейіндік пәндер',all:'Барлық пәндер',ai:'ЖИ-репетитор',aid:'Кез келген тақырып бойынша сұра',dm:'Демо: қолданба материалдары бойынша жауап береді',daily:'Күн сұрағы',errp:'Қателерді талдау',min:'мин',open:'Ашу'}};
+function Home({L,lang,go,pick,prep,ent,askAI,pf,plan,cal}){
+ const X=HX[lang];const PP_=PP[lang];const PT=PL[lang];const c=core(plan);const G=gstat();const pet=PETS.find(p=>p.id===pf.pet);
+ const nk=c.next?c.next.split(':'):null;const les=c.les;const nl=nk&&les[c.next]||{};const tp=todayPlan(c,plan);const last=c.res[0];const sd=sid=>[0,1].filter(t=>(les[sid+':'+t]||{}).x).length;
+ const label=it=>it.k==='lesson'?tn(...it.key.split(':').map((x,j)=>j?+x:x),lang):it.k==='daily'?X.daily:X.errp+': '+c.wrong.length;
+ const act=it=>it.k==='lesson'?()=>{const[a,b]=it.key.split(':');prep({v:'lesson',sid:a,tp:+b})}:it.k==='daily'?()=>ent(2):()=>ent(3);
+ return h`<div className="hg">
+ <div className="col l">
+  <div className="o1" style=${{margin:'4px 4px 0'}}><h1 className="h1">${X.hi}, ${pf.name}</h1><div className="mut">${X.sub(plan.target)}</div></div>
+  <div className="card hero2 o2"><div className="mut" style=${{color:'#e6dcff'}}>${X.next}</div>
+   ${nk?h`<div className="h1" style=${{fontSize:26,margin:'4px 0'}}>${tn(nk[0],+nk[1],lang)}</div><div style=${{color:'#e6dcff'}}>${sub(nk[0])[lang]}</div><div className="path">${PP_.steps.map((s,i)=>h`<span key=${i} className=${nl[STEPS[i]]?'on':''}>${s}</span>`)}</div><button className="cta" onClick=${()=>prep({v:'lesson',sid:nk[0],tp:+nk[1]})}>${c.started?X.cont:X.begin}<${Ic} n="chevr"/></button>`
+   :h`<div className="h1" style=${{fontSize:24,margin:'4px 0'}}>${X.alldone}</div><button className="cta" onClick=${()=>ent(1)}>${X.dt}<${Ic} n="chevr"/></button>`}</div>
+  <div className="card light o3"><b>${X.plan}</b>${tp.map((it,i)=>h`<div key=${i} className="trow"><span className=${'tk'+(it.ok?' ok':'')}><${Ic} n=${it.ok?'check':it.k==='lesson'?'bookopen':it.k==='daily'?'calendar':'repeat'}/></span><span style=${{flex:1,minWidth:0}}>${label(it)}<div className="mut" style=${{fontSize:12}}>≈ ${it.min} ${X.min}</div></span>${!it.ok&&h`<button className="chip" onClick=${act(it)}>${X.open}</button>`}</div>`)}</div>
+  <${WeekStrip} lang=${lang} open=${cal}/><div className="o7"><div className="sec">${X.prof}</div><div className="sgrid">${plan.subs.map(id=>{const s=sub(id);return h`<div key=${id} className="card hv sc" onClick=${()=>pick(id)}><div className="ic sm"><${Ic} n=${s.i}/></div><b>${s[lang]}</b><div className="bar"><i style=${{width:sd(id)*50+'%'}}></i></div><div className="mut" style=${{fontSize:12,marginTop:4}}>${PP_.done}: ${sd(id)}/2</div></div>`})}<div className="card hv sc" onClick=${()=>prep({v:'hub'})}><div className="ic sm"><${Ic} n="bookopen"/></div><b>${X.all}</b></div></div></div>
+ </div>
+ <div className="col r">
+  <div className="card light o4" style=${{display:'flex',gap:14,alignItems:'center'}}><${Ring} v=${c.ready}>${c.ready}%<//><div style=${{flex:1}}><b>${X.ready}</b><div className="mut">${X.goal(plan.target)} · ${c.done}/${c.total} ${X.les}</div><div className="mut" style=${{fontSize:12}}>${X.readyn}</div></div></div>
+  <div className="card o5"><b>${X.errs}</b>${c.wrong.length?h`${c.wrong.slice(0,2).map(q=>h`<div key=${q.id} className="mut clip">${q.q[lang]}</div>`)}<div style=${{display:'flex',gap:8,marginTop:10,flexWrap:'wrap'}}><button className="chip" onClick=${()=>ent(3)}>${X.review} (${c.wrong.length})</button><button className="chip" onClick=${()=>askAI('why',c.wrong[0].s,c.wrong[0].tp,c.wrong[0].id)}><${Ic} n="sparkles" s=${15}/> ${X.askai}</button></div>`:h`<div className="mut">${X.noerr}</div>`}</div>
+  <div className="card o6"><b>${X.lt}</b>${last?h`<div className="big">${last.c} / ${last.n}</div><div className="mut">${sub(last.s)[lang]} · ${fmt(last.t)}</div>`:h`<div className="mut">${X.nt}</div><button className="chip" style=${{marginTop:8}} onClick=${()=>ent(1)}>${X.dt}</button>`}</div>
+  <div className="card o8" style=${{display:'flex',gap:14,alignItems:'center'}}><${Orb} size=${44}/><div style=${{flex:1,minWidth:0}}><b>${X.ai}</b><div className="mut">${X.aid}</div><div className="mut" style=${{fontSize:12}}>${X.dm}</div></div><button className="ib" onClick=${()=>go(1)}><${Ic} n="chevr"/></button></div>
+  <div className="card o9 petb">${pet?h`<${PetArt} id=${pet.id} o=${pf.o} size=${84}/><div style=${{flex:1,minWidth:0}}><b>${pf.pn||pet[lang]}</b><div className="mut">${PT.lv} ${G.lv} · ${G.cur}/100 XP</div><div className="bar"><i style=${{width:G.cur+'%'}}></i></div></div><button className="ib" onClick=${()=>go(4)}><${Ic} n="chevr"/></button>`:h`<div style=${{flex:1}}><b>${PT.none}</b></div><button className="chip" onClick=${()=>go(5)}>${PT.pick}</button>`}</div>
+ </div></div>`;
+}
+
+const SEEN=new Set();
+const CY=/[А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]/;
+const TL={ru:{ready:'Готов помочь',think:'Думаю…',talk:'Отвечаю…',qa:['Решить задачу','Объяснить тему','Подготовить к ЕНТ','Проверить ответ'],ex:'Примеры вопросов',ph:'Спроси AI Coach…',check:'Проверь мой ответ: ',voice:'Голосовой режим скоро',note:'Фото получено, но в демо-версии я пока не распознаю изображения.',photo:'Прикрепить фото',hist:'История диалогов',newd:'Новый диалог',dm:'Ответ AI Coach.',oc:'Открыть календарь'},
+kk:{ready:'Көмектесуге дайын',think:'Ойланып жатыр…',talk:'Жауап беріп жатыр…',qa:['Есепті шығару','Тақырыпты түсіндіру','ҰБТ-ға дайындау','Жауапты тексеру'],ex:'Сұрақ үлгілері',ph:'AI Coach-тан сұра…',check:'Менің жауабымды тексер: ',voice:'Дауыс режимі жақында',note:'Фото алынды, бірақ демо нұсқада суретті әзірге тани алмаймын.',photo:'Фото тіркеу',hist:'Диалогтар тарихы',newd:'Жаңа диалог',dm:'AI Coach жауабы.',oc:'Күнтізбені ашу'}};
+
+function Step({t,n}){let a=t,f='';const i=t.indexOf(': ');
+ if(i>0&&t.slice(i+2).includes('=')){a=t.slice(0,i);f=t.slice(i+2)}else if(!CY.test(t)&&t.includes('=')){a='';f=t}
+ return h`<div className="stp"><i>${n}</i><div style=${{minWidth:0,flex:1}}>${a&&h`<div>${a}</div>`}${f&&h`<code className="fm">${f}</code>`}</div></div>`}
+
+function AiMsg({m,lang,L,T,onMode,tick,cal}){
+ const e=m.e&&m.e[lang];
+ const legacy=e?`${e.t}\n\n${e.s.join('\n')}\n\n${L.ans}: ${e.a}`:'';
+ const content=m.text||legacy||L.fb;
+ return h`<div className="card am"><div className="who"><span className="dot"></span>AI Coach</div>
+ <div style=${{whiteSpace:'pre-wrap',lineHeight:1.65}}>${content}</div>
+ ${m.cal?h`<button className="chip" style=${{marginTop:10}} onClick=${cal}><${Ic} n="calendar" s=${15}/> ${T.oc}</button>`:null}</div>`;
+}
+
+function Tutor({L,lang,subj,setSubj,onAsk,chats,setChats,ent,pre}){
+ const T=TL[lang];const D0=[{r:'a',hello:1}];const msgs=chats[subj]||D0;const setMsgs=f=>setChats(c=>({...c,[subj]:f(c[subj]||D0)}));
+ const [txt,setTxt]=useState('');const [busy,setBusy]=useState(false);const [mode,setMode]=useState('');const [img,setImg]=useState(null);const [op,setOp]=useState(false);const [vt,setVt]=useState(false);const [tk,setTk]=useState(0);
+ const end=useRef();const fr=useRef();const inp=useRef();
+ const empty=msgs.length===1&&msgs[0].hello;const sb=sub(subj);const om=busy?'think':mode;const stt=busy?T.think:mode==='talk'?T.talk:T.ready;
+ useEffect(()=>{if(!empty&&end.current)end.current.scrollIntoView({behavior:'smooth',block:'end'})},[msgs.length,busy,tk]);
+ useEffect(()=>()=>document.documentElement.classList.remove('kb'),[]);
+ useEffect(()=>{if(pre&&pre.n){setTxt(pre.t);inp.current&&inp.current.focus()}},[pre&&pre.n]);
+ const ask=async(q,im)=>{
+  q=(q||'').trim();if((!q&&!im)||busy)return;
+  if(im){setMsgs(m=>[...m,{r:'a',text:lang==='kk'?'Фото арқылы сұрақ қою әзірге қосылмаған. Сұрағыңды мәтінмен жіберші.':'Отправка изображений пока не подключена. Пока задай вопрос текстом.',id:Date.now()}]);setImg(null);return}
+  setTxt('');setBusy(true);setMode('think');
+  const history=(msgs||[]).filter(m=>!m.hello&&(m.r==='u'||m.r==='a')).map(m=>{
+   if(m.r==='u')return {role:'user',content:m.q||''};
+   const old=m.e&&m.e[lang];const legacy=old?`${old.t}\n${old.s.join('\n')}\nОтвет: ${old.a}`:'';
+   return {role:'model',content:m.text||legacy||'Понял.'};
+  }).filter(m=>m.content.trim());
+  const last=history[history.length-1];
+  if(last&&last.role==='user')history.pop();
+  const payload=[...history,{role:'user',content:q}].slice(-19);if(payload[0]?.role==='model')payload.shift();
+  setMsgs(m=>[...m,{r:'u',q,id:Date.now()}]);
+  try{
+   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload,subject:subj,lang})});
+   let data={};try{data=await response.json()}catch{}
+   if(!response.ok)throw new Error(data.error||`HTTP_${response.status}`);
+   if(!data.reply)throw new Error('empty_response');
+   setMsgs(m=>[...m,{r:'a',text:data.reply,id:Date.now()+1}]);
+   setMode('');
+  }catch(err){
+   const errors={not_configured:lang==='kk'?'Gemini API әлі бапталмаған. Vercel Environment Variables бөлімін тексер.':'Gemini API ещё не настроен. Проверь переменные окружения Vercel.',upstream_auth:lang==='kk'?'Gemini API кілті жарамсыз.':'Ключ Gemini API недействителен.',upstream_rate_limited:lang==='kk'?'Gemini сұраныс шегіне жетті. Кейінірек қайтала.':'Достигнут лимит запросов Gemini. Попробуй чуть позже.',rate_limited:lang==='kk'?'Сұраныс тым көп. Біраз күте тұр.':'Слишком много запросов. Подожди немного.',upstream_unavailable:lang==='kk'?'Gemini уақытша қолжетімсіз. Қайталап көр.':'Gemini временно недоступен. Попробуй ещё раз.',empty_response:lang==='kk'?'ЖИ бос жауап қайтарды. Қайталап көр.':'ИИ вернул пустой ответ. Попробуй ещё раз.'};
+   const msg=errors[err.message]|| (lang==='kk'?'Қате шықты. Сервер баптауларын тексер.':'Не удалось получить ответ. Проверь настройки сервера и попробуй ещё раз.');
+   setMsgs(m=>[...m,{r:'a',text:msg,id:Date.now()+2,error:true}]);setMode('');
+  }finally{setBusy(false)}
+ };
+ const pickImg=ev=>{const f=ev.target.files&&ev.target.files[0];if(f)setImg(URL.createObjectURL(f));ev.target.value=''};
+ const qa=[['sigma',()=>ask(KB[subj][0][lang].q)],['lightbulb',()=>ask((KB[subj][1]||KB[subj][0])[lang].q)],['target',()=>ent(0)],['check',()=>{setTxt(T.check);inp.current&&inp.current.focus()}]];
+ const chips=cls=>S.map(s=>h`<button key=${s.id} className=${'tab'+(subj===s.id?' on':'')} onClick=${()=>{setSubj(s.id);setOp(false)}}><${Ic} n=${s.i}/> ${s[lang]}</button>`);
+ const np=e=>e.preventDefault();
+ return h`<div className="tw"><aside className="tside card"><div className="who" style=${{margin:'2px 6px 6px'}}>${T.hist}</div>${S.map(s=>{const c=chats[s.id]||[];const us=c.filter(m=>m.r==='u');const last=us.length?us[us.length-1].q:'';return h`<button key=${s.id} className=${'ts'+(subj===s.id?' on':'')} onClick=${()=>{setSubj(s.id);setOp(false)}}><${Ic} n=${s.i} s=${20}/><span><b>${s[lang]}</b><small>${last||'—'}</small></span>${us.length?h`<i>${us.length}</i>`:null}</button>`})}<button className="chip" style=${{marginTop:8}} onClick=${()=>setChats(c=>({...c,[subj]:undefined}))}><${Ic} n="trash" s=${15}/> ${T.newd}</button></aside><div className="ac">
+ ${empty?h`<div className="hero-ai"><${Orb} size=${112} mode=${om}/><div className="h1" style=${{marginTop:26,fontSize:26}}>AI Coach</div><div className="mut st">${stt}</div></div>
+  <div className="sub" style=${{justifyContent:'flex-start'}}>${chips()}</div>
+  <div className="qa">${qa.map((a,i)=>h`<button key=${i} onClick=${a[1]}><${Ic} n=${a[0]} s=${22}/>${T.qa[i]}</button>`)}</div>
+  <div className="mut" style=${{margin:'4px 4px 0'}}>${T.ex}</div>
+  <div style=${{display:'flex',flexWrap:'wrap',gap:8}}>${KB[subj].map((e,i)=>h`<button key=${i} className="chip" onClick=${()=>ask(e[lang].q)}><${Ic} n="lightbulb"/> ${e[lang].q}</button>`)}</div>`
+ :h`<div className="ahead"><${Orb} size=${40} mode=${om}/><div style=${{flex:1,minWidth:0}}><b>AI Coach</b><div className="mut st">${stt}</div></div><button className="spill" onClick=${()=>setOp(!op)}><${Ic} n=${sb.i}/> ${sb[lang].split(' ')[0]} ▾</button><button className="ib sm" title="Clear" onClick=${()=>setChats(c=>({...c,[subj]:undefined}))}><${Ic} n="trash"/></button></div>
+  ${op&&h`<div className="card" style=${{display:'flex',flexWrap:'wrap',gap:8,padding:12}}>${chips()}</div>`}
+  ${msgs.map((m,i)=>m.hello?null:m.r==='u'?h`<div key=${m.id||i} className="um">${m.im&&h`<img className="thumb" src=${m.im}/>`}${m.q&&h`<div>${m.q}</div>`}</div>`:h`<${AiMsg} key=${m.id||i} m=${m} lang=${lang} L=${L} T=${T} onMode=${setMode} tick=${()=>setTk(x=>x+1)} cal=${()=>ent('cal')}/>`)}
+  ${busy&&h`<div className="card am"><div className="who"><span className="dot"></span>AI Coach</div><div className="dots"><span></span><span></span><span></span></div></div>`}`}
+ <div ref=${end} style=${{scrollMarginBottom:170}}></div>
+ <div className="compw">
+  ${img&&h`<div className="pv"><img src=${img}/><button onClick=${()=>setImg(null)}>✕</button></div>`}
+  ${vt&&h`<div className="toast"><${Ic} n="mic"/> ${T.voice}</div>`}
+  <div className="comp"><button className="ib" title=${T.photo} onMouseDown=${np} onClick=${()=>fr.current&&fr.current.click()}><${Ic} n="paperclip"/></button>
+   <input ref=${inp} value=${txt} placeholder=${T.ph} enterKeyHint="send" onChange=${e=>setTxt(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&ask(txt,img)} onFocus=${()=>document.documentElement.classList.add('kb')} onBlur=${()=>document.documentElement.classList.remove('kb')}/>
+   <button className="ib" title=${T.voice} onMouseDown=${np} onClick=${()=>{setVt(true);setTimeout(()=>setVt(false),2200)}}><${Ic} n="mic"/></button>
+   <button className="go" disabled=${!txt.trim()&&!img} onMouseDown=${np} onClick=${()=>ask(txt,img)}>↑</button></div>
+  <input ref=${fr} type="file" accept="image/*" style=${{display:'none'}} onChange=${pickImg}/></div>
+ </div></div>`;
+}
+
+const TOP={math:[['Алгебра','Алгебра'],['Геометрия','Геометрия']],phys:[['Механика','Механика'],['Электричество','Электр']],hist:[['Казахское ханство','Қазақ хандығы'],['XX век','XX ғасыр']],read:[['Главная мысль','Негізгі ой'],['Лексика','Лексика']],mlit:[['Проценты','Пайыз'],['Работа с данными','Деректермен жұмыс']]};
+const RAW=[
+['math',0,'Решите уравнение: 2x + 6 = 14','2x + 6 = 14 теңдеуін шешіңіз',['3','4','10','8'],null,1,'2x = 14 − 6 = 8, значит x = 4.','2x = 14 − 6 = 8, демек x = 4.'],
+['math',0,'Чему равна сумма корней уравнения x² − 5x + 6 = 0?','x² − 5x + 6 = 0 теңдеуінің түбірлер қосындысы неге тең?',['−5','5','6','−6'],null,1,'По теореме Виета x₁ + x₂ = −b/a = 5 (корни 2 и 3).','Виет теоремасы бойынша x₁ + x₂ = −b/a = 5 (түбірлері 2 және 3).'],
+['math',1,'Площадь круга радиусом 3 равна…','Радиусы 3 болатын дөңгелектің ауданы…',['6π','9π','3π','18π'],null,1,'S = πr² = π · 3² = 9π.','S = πr² = π · 3² = 9π.'],
+['math',1,'Сумма углов треугольника равна…','Үшбұрыш бұрыштарының қосындысы…',['90°','180°','270°','360°'],null,1,'В любом треугольнике на плоскости сумма углов равна 180°.','Жазықтықтағы кез келген үшбұрышта бұрыштар қосындысы 180°.'],
+['phys',0,'Сила 12 Н действует на тело массой 3 кг. Ускорение (м/с²)?','12 Н күш массасы 3 кг денеге әсер етеді. Үдеу (м/с²)?',['2','3','4','36'],null,2,'a = F / m = 12 / 3 = 4 м/с².','a = F / m = 12 / 3 = 4 м/с².'],
+['phys',0,'В каких единицах измеряется сила в СИ?','СИ жүйесінде күш қандай бірлікпен өлшенеді?',['Ватт','Джоуль','Ньютон','Паскаль'],null,2,'Сила измеряется в ньютонах: 1 Н = 1 кг·м/с².','Күш ньютонмен өлшенеді: 1 Н = 1 кг·м/с².'],
+['phys',1,'U = 12 В, R = 4 Ом. Чему равна сила тока?','U = 12 В, R = 4 Ом. Ток күші неге тең?',['3 А','8 А','48 А','0,33 А'],null,0,'Закон Ома: I = U / R = 12 / 4 = 3 А.','Ом заңы: I = U / R = 12 / 4 = 3 А.'],
+['phys',1,'Единица электрического сопротивления…','Электр кедергісінің өлшем бірлігі…',['Вольт','Ампер','Ом','Фарад'],null,2,'Сопротивление измеряется в омах (Ом).','Кедергі омдармен (Ом) өлшенеді.'],
+['hist',0,'В каком году образовалось Казахское ханство?','Қазақ хандығы қай жылы құрылды?',['1465','1511','1731','1991'],null,0,'Традиционно датой образования считают 1465 год.','Хандық құрылған жыл ретінде дәстүрлі түрде 1465 жыл аталады.'],
+['hist',0,'Кто стоял у истоков Казахского ханства?','Қазақ хандығының басында кім тұрды?',['Абылай и Тауке','Керей и Жанибек','Касым и Хакназар','Кенесары и Исатай'],['Абылай мен Тәуке','Керей мен Жәнібек','Қасым мен Хақназар','Кенесары мен Исатай'],1,'Первыми ханами были султаны Керей и Жанибек.','Алғашқы хандар — Керей мен Жәнібек сұлтандар.'],
+['hist',1,'Когда была провозглашена независимость Республики Казахстан?','Қазақстан Республикасының тәуелсіздігі қашан жарияланды?',['25 октября 1990','16 декабря 1991','30 августа 1995','1 марта 1993'],['1990 жылғы 25 қазан','1991 жылғы 16 желтоқсан','1995 жылғы 30 тамыз','1993 жылғы 1 наурыз'],1,'Независимость провозглашена 16 декабря 1991 года.','Тәуелсіздік 1991 жылы 16 желтоқсанда жарияланды.'],
+['hist',1,'Кто возглавил партию «Алаш»?','«Алаш» партиясын кім басқарды?',['Алихан Бокейхан','Абай Кунанбаев','Чокан Валиханов','Магжан Жумабаев'],['Әлихан Бөкейхан','Абай Құнанбайұлы','Шоқан Уәлиханов','Мағжан Жұмабаев'],0,'Лидером «Алаш» (1917) был Алихан Бокейхан.','«Алаштың» (1917) жетекшісі — Әлихан Бөкейхан.'],
+['read',0,'Главная мысль текста — это…','Мәтіннің негізгі ойы — бұл…',['пересказ первого абзаца','основная идея автора','список героев','название текста'],['бірінші абзацтың қайталануы','автордың басты идеясы','кейіпкерлер тізімі','мәтіннің атауы'],1,'Главная мысль — то, что автор хочет донести до читателя.','Негізгі ой — автор оқырманға жеткізгісі келетін идея.'],
+['read',0,'Какой абзац чаще всего содержит вывод автора?','Автордың қорытындысы көбіне қай абзацта болады?',['Первый','Заключительный','Любой','Средний'],['Бірінші','Қорытынды','Кез келген','Ортаңғы'],1,'Вывод чаще всего стоит в заключительном абзаце.','Қорытынды көбіне соңғы абзацта тұрады.'],
+['read',1,'Эпитет — это…','Эпитет — бұл…',['образное определение','сравнение','преувеличение','повтор слов'],['бейнелі анықтауыш','салыстыру','асыра сілтеу','сөз қайталау'],0,'Эпитет — образное определение: «золотая осень».','Эпитет — бейнелі анықтауыш: «алтын күз».'],
+['read',1,'Выберите синоним к слову «быстрый».','«Жылдам» сөзінің синонимін таңдаңыз.',['медленный','скорый','тихий','громкий'],['баяу','тез','тыныш','қатты'],1,'Синоним — слово близкое по значению: быстрый — скорый.','Синоним — мағынасы жақын сөз: жылдам — тез.'],
+['mlit',0,'Найдите 20% от 150.','150-дің 20%-ын табыңыз.',['15','30','20','45'],null,1,'150 · 0,2 = 30.','150 · 0,2 = 30.'],
+['mlit',0,'Товар стоил 500 ₸, скидка 10%. Новая цена?','Тауар 500 ₸ тұрды, жеңілдік 10%. Жаңа баға?',['400 ₸','450 ₸','490 ₸','550 ₸'],null,1,'Скидка: 500 · 0,1 = 50 ₸; 500 − 50 = 450 ₸.','Жеңілдік: 500 · 0,1 = 50 ₸; 500 − 50 = 450 ₸.'],
+['mlit',1,'Среднее арифметическое чисел 4, 6 и 8…','4, 6 және 8 сандарының орта арифметикалығы…',['5','6','7','18'],null,1,'(4 + 6 + 8) / 3 = 18 / 3 = 6.','(4 + 6 + 8) / 3 = 18 / 3 = 6.'],
+['mlit',1,'120 км за 2 часа. Скорость (км/ч)?','2 сағатта 120 км. Жылдамдық (км/сағ)?',['40','50','60','240'],null,2,'v = s / t = 120 / 2 = 60 км/ч.','v = s / t = 120 / 2 = 60 км/сағ.']];
+const BANK=RAW.map((r,i)=>({id:i,s:r[0],tp:r[1],q:{ru:r[2],kk:r[3]},o:{ru:r[4],kk:r[5]||r[4]},c:r[6],e:{ru:r[7],kk:r[8]}}));
+const EL={ru:{tabs:['Карточки','Тест','Вопрос дня','Ошибки','Прогресс'],all:'Все темы',tap:'Подумай над ответом, потом нажми на карточку',know:'Знаю',rep:'Повторить',learned:'Изучено',chk:'Проверить ответ',nq:'Следующий вопрос',fin:'Завершить',ok:'Верно!',no:'Неверно',start:'Начать тест',res:'Результат',cor:'Правильных',time:'Время',again:'Ещё раз',empty:'Здесь пусто: неправильных ответов нет',done:'Вопрос дня выполнен. Возвращайся завтра!',demo:'Демо-набор вопросов для первой версии, это не официальный банк заданий ЕНТ.',ach:'Достижения',hist:'Последние результаты',reset:'Сбросить прогресс',front:'Вопрос',back:'Ответ',qn:'вопросов',a:['Первый тест','10 карточек','Идеальный тест','Вопрос дня','3 вопроса дня','Мастер предмета'],mast:'Освоено карточек',askai:'Спросить ИИ об этом'},
+kk:{tabs:['Карточкалар','Тест','Күн сұрағы','Қателер','Прогресс'],all:'Барлық тақырып',tap:'Жауабын ойлан, содан соң карточканы бас',know:'Білемін',rep:'Қайталау',learned:'Меңгерілді',chk:'Жауапты тексеру',nq:'Келесі сұрақ',fin:'Аяқтау',ok:'Дұрыс!',no:'Қате',start:'Тестті бастау',res:'Нәтиже',cor:'Дұрыс жауап',time:'Уақыт',again:'Қайтадан',empty:'Мұнда бос: қате жауаптар жоқ',done:'Күн сұрағы орындалды. Ертең қайта кел!',demo:'Бұл — бірінші нұсқаға арналған демо сұрақтар, ресми ҰБТ тапсырмалар банкі емес.',ach:'Жетістіктер',hist:'Соңғы нәтижелер',reset:'Прогресті тазалау',front:'Сұрақ',back:'Жауап',qn:'сұрақ',a:['Алғашқы тест','10 карточка','Мінсіз тест','Күн сұрағы','3 күн сұрағы','Пән шебері'],mast:'Меңгерілген карточка',askai:'Осы туралы ЖИ-ден сұрау'}};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const LET=['А','Б','С','Д'];
+
+function Cards({pool,lang,E,P,save}){
+ const [i,setI]=useState(0);const [f,setF]=useState(false);const c=pool[i];const kn=P.known||{};
+ const mv=d=>{setF(false);setI((i+d+pool.length)%pool.length)};
+ const mark=ok=>{save(p=>{const k={...(p.known||{})},w={...(p.wrong||{})};if(ok){k[c.id]=1;delete w[c.id]}else{delete k[c.id];w[c.id]=1}return{...p,known:k,wrong:w}});mv(1)};
+ const n=pool.filter(b=>kn[b.id]).length;
+ return h`<div>
+ <div className="row" style=${{padding:'4px 0',border:0}}><span className="pill">${E.learned}: ${n}/${pool.length}</span><span className="mut">${i+1} / ${pool.length}</span></div>
+ <div className="bar" style=${{marginTop:0}}><i style=${{width:Math.round(n/pool.length*100)+'%'}}></i></div>
+ <div className="fc"><div className=${'fi'+(f?' f':'')} onClick=${()=>setF(!f)}>
+  <div className="ff"><div className="mut">${E.front}</div><div className="fq">${c.q[lang]}</div><div className="mut" style=${{marginTop:12}}><${Ic} n="pointer"/> ${E.tap}</div></div>
+  <div className="fk"><div style=${{opacity:.8}}>${E.back}</div><div className="fq"><${Ic} n="check"/> ${c.o[lang][c.c]}</div><div className="fs">${c.e[lang]}</div></div></div></div>
+ <div className="acts"><button className="no2" disabled=${!f} onClick=${()=>mark(false)}><${Ic} n="repeat"/> ${E.rep}</button><button className="ok2" disabled=${!f} onClick=${()=>mark(true)}><${Ic} n="check"/> ${E.know}</button></div>
+ <div className="acts" style=${{marginTop:10}}><button className="no2" onClick=${()=>mv(-1)}>←</button><button className="no2" onClick=${()=>mv(1)}>→</button></div>
+ </div>`;
+}
+
+function Quiz({pool,lang,E,save,onEnd,ai,auto}){
+ const [run,setRun]=useState(!!auto);const [qs,setQs]=useState(()=>auto?shuf(pool).slice(0,10):[]);const [i,setI]=useState(0);const [sel,setSel]=useState(null);const [chk,setChk]=useState(false);const [c,setC]=useState(0);const [t,setT]=useState(0);const [fin,setFin]=useState(false);
+ useEffect(()=>{if(!run||fin)return;const id=setInterval(()=>setT(x=>x+1),1000);return()=>clearInterval(id)},[run,fin]);
+ const go=()=>{setQs(shuf(pool).slice(0,10));setI(0);setSel(null);setChk(false);setC(0);setT(0);setFin(false);setRun(true)};
+ const q=qs[i];
+ const check=()=>{if(sel===null||chk)return;setChk(true);const ok=sel===q.c;if(ok)setC(x=>x+1);save(p=>{const w={...(p.wrong||{})};if(ok)delete w[q.id];else w[q.id]=1;return{...p,wrong:w}})};
+ const nx=()=>{if(i===qs.length-1){setFin(true);onEnd&&onEnd(c,qs.length,t)}else{setI(i+1);setSel(null);setChk(false)}};
+ const bs={padding:'12px 20px',marginTop:14};
+ if(!pool.length)return h`<div className="card mut">${E.empty}</div>`;
+ if(!run)return h`<div className="card" style=${{textAlign:'center'}}><div className="big">${Math.min(pool.length,10)}</div><div className="mut">${E.qn} · <${Ic} n="timer"/></div><button className="send" style=${bs} onClick=${go}>${E.start}</button></div>`;
+ if(fin)return h`<div className="card" style=${{textAlign:'center'}}><div className="mut">${E.res}</div><div className="big">${c} / ${qs.length}</div><div className="mut">${E.cor}: ${c} · ${E.time}: ${fmt(t)}</div><div className="bar"><i style=${{width:Math.round(c/qs.length*100)+'%'}}></i></div><button className="send" style=${bs} onClick=${go}>${E.again}</button></div>`;
+ return h`<div className="card"><div className="row" style=${{padding:0,border:0}}><span className="pill">${i+1} / ${qs.length}</span><span className="pill"><${Ic} n="timer"/> ${fmt(t)}</span></div>
+ <p style=${{fontWeight:700,fontSize:17}}>${q.q[lang]}</p>
+ ${q.o[lang].map((o,k)=>h`<button key=${k} className=${'opt'+(chk?(k===q.c?' ok':k===sel?' no':''):(k===sel?' sel':''))} onClick=${()=>!chk&&setSel(k)}><b>${LET[k]}</b>${o}</button>`)}
+ ${chk&&h`<div className=${'res '+(sel===q.c?'ok':'no')}>${sel===q.c?E.ok:E.no}<div style=${{fontWeight:400,marginTop:4}}>${LET[q.c]}: ${q.o[lang][q.c]}. ${q.e[lang]}</div></div>`}
+ ${chk&&ai?h`<button className="chip" style=${{marginTop:10,marginRight:8}} onClick=${()=>ai('why',q.id)}><${Ic} n="sparkles" s=${15}/> ${E.askai}</button>`:null}${chk?h`<button className="send" style=${bs} onClick=${nx}>${i===qs.length-1?E.fin:E.nq}</button>`:h`<button className="send" style=${{...bs,opacity:sel===null?.4:1}} disabled=${sel===null} onClick=${check}>${E.chk}</button>`}</div>`;
+}
+
+function Ent({L,lang,done,t0,s0,ai}){
+ const E=EL[lang];const [tab,setTab]=useState(t0||0);const [sj,setSj]=useState(s0||'hist');const [tp,setTp]=useState(-1);const [rp,setRp]=useState(()=>{if(t0!==3)return[];const w=ls().wrong||{};return BANK.filter(b=>w[b.id])});
+ const [P,setP]=useState(()=>{try{return JSON.parse(localStorage.getItem('aicoach_v1'))||{}}catch(e){return{}}});
+ const save=f=>setP(p=>{const n=f(p);try{localStorage.setItem('aicoach_v1',JSON.stringify(n))}catch(e){}return n});
+ const pool=BANK.filter(b=>b.s===sj&&(tp<0||b.tp===tp));
+ const known=P.known||{};const kn=Object.keys(known).length;const days=P.days||[];const res=P.res||[];
+ const day=Math.floor(Date.now()/864e5);const dq=BANK[day%BANK.length];const [d0]=useState(days.includes(day));
+ const wn=Object.keys(P.wrong||{}).length;
+ const goTab=n=>{setTab(n);if(n===3)setRp(BANK.filter(b=>(P.wrong||{})[b.id]))};
+ const A=[res.length>0,kn>=10,res.some(r=>r.n>=3&&r.c===r.n),days.length>0,days.length>=3,S.some(s=>BANK.filter(b=>b.s===s.id).every(b=>known[b.id]))];
+ let body;
+ if(tab===0)body=h`<${Cards} key=${sj+tp} pool=${pool} lang=${lang} E=${E} P=${P} save=${save}/>`;
+ else if(tab===1)body=h`<${Quiz} ai=${ai} key=${'t'+sj+tp} pool=${pool} lang=${lang} E=${E} save=${save} onEnd=${(c,n,t)=>{save(p=>({...p,res:[{s:sj,c,n,t,d:Date.now()},...(p.res||[])].slice(0,20)}));done(c,n)}}/>`;
+ else if(tab===2)body=d0?h`<div className="card">${E.done}</div>`:h`<${Quiz} ai=${ai} key="d" pool=${[dq]} lang=${lang} E=${E} save=${save} onEnd=${()=>save(p=>({...p,days:[...(p.days||[]),day]}))}/>`;
+ else if(tab===3)body=h`<${Quiz} ai=${ai} key=${'r'+rp.length} pool=${rp} lang=${lang} E=${E} save=${save}/>`;
+ else body=h`<div>
+  <div className="card">${S.map(s=>{const a=BANK.filter(b=>b.s===s.id);const k=a.filter(b=>known[b.id]).length;return h`<div key=${s.id} style=${{margin:'8px 0'}}><b><${Ic} n=${s.i}/> ${s[lang]}</b><span className="mut" style=${{float:'right'}}>${E.mast}: ${k}/${a.length}</span><div className="bar"><i style=${{width:Math.round(k/a.length*100)+'%'}}></i></div></div>`})}</div>
+  <div className="sec"><${Ic} n="trophy"/> ${E.ach}</div>
+  <div className="ach">${E.a.map((n,j)=>h`<div key=${j} className=${'card'+(A[j]?'':' off')}><${Ic} n=${['rocket','layers','target','calendar','flame','award'][j]} s=${26}/><div className="mut">${n}</div></div>`)}</div>
+  <div className="sec">${E.hist}</div>
+  <div className="card">${res.length?res.slice(0,5).map((r,j)=>h`<div key=${j} className="row"><span><${Ic} n=${sub(r.s).i}/> ${sub(r.s)[lang]}</span><span className="pill">${r.c}/${r.n} · ${fmt(r.t)}</span></div>`):h`<span className="mut">—</span>`}</div>
+  <button className="chip" style=${{marginTop:12}} onClick=${()=>{save(()=>({}));setRp([])}}><${Ic} n="trash"/> ${E.reset}</button></div>`;
+ return h`<div className="entw">
+ 
+ <details className="card" style=${{marginBottom:10}}><summary style=${{cursor:'pointer'}}><b>${L.struct}</b></summary><div className="grid g2" style=${{marginTop:10}}>${ENT.map((e,j)=>h`<div key=${j} className="card"><div className="ic sm"><${Ic} n=${e[0]}/></div><b>${lang==='ru'?e[1]:e[2]}</b><div className="mut">${e[3]} ${L.pts}</div></div>`)}</div></details>
+ <div className="tabs">${E.tabs.map((n,j)=>h`<button key=${j} className=${'tab'+(tab===j?' on':'')} onClick=${()=>goTab(j)}><${Ic} n=${['layers','filetext','calendar','repeat','trophy'][j]}/> ${n}${j===3&&wn?' ('+wn+')':''}</button>`)}</div>
+ ${tab<2&&h`<div style=${{marginTop:8}}><div className="sub">${S.map(s=>h`<button key=${s.id} className=${'tab'+(sj===s.id?' on':'')} onClick=${()=>{setSj(s.id);setTp(-1)}}><${Ic} n=${s.i}/> ${s[lang]}</button>`)}</div>
+ <div className="sub"><button className=${'chip'+(tp<0?' on':'')} onClick=${()=>setTp(-1)}>${E.all}</button>${TOP[sj].map((t,j)=>h`<button key=${j} className=${'chip'+(tp===j?' on':'')} onClick=${()=>setTp(j)}>${t[lang==='ru'?0:1]}</button>`)}</div></div>`}
+ <div className="dem"><${Ic} n="info"/> ${E.demo}</div>
+ <div className="pg" key=${tab}>${body}</div></div>`;
+}
+
+const IC={
+home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+sparkles:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>',
+brain:'<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>',
+chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+atom:'<circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/>',
+landmark:'<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+bookopen:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+calculator:'<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01M16 14v4"/>',
+scroll:'<path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+rocket:'<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+lightbulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+filetext:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+award:'<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+image:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+pointer:'<path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+sigma:'<path d="M18 7V4H6l6 8-6 8h12v-3"/>',
+user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+shirt:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+glasses:'<circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2"/><path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2"/>',
+headphones:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
+palette:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+chevl:'<path d="m15 18-6-6 6-6"/>',chevr:'<path d="m9 18 6-6-6-6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'};
+function Ic({n,s=18}){return h`<svg className="ico" width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML=${{__html:IC[n]||''}}/>`}
+
+const PETS=[
+{id:'fox',ru:'Лиса',kk:'Түлкі',r:'Умная и хитрая',k:'Ақылды әрі айлакер',c:['#F28A2E','#C9611C','#FFB066'],b:'#FFE8CC'},
+{id:'cat',ru:'Кот',kk:'Мысық',r:'Спокойный и умный',k:'Сабырлы әрі ақылды',c:['#9A9CB4','#6F7290','#B7B9CE'],b:'#F4F3FA'},
+{id:'panda',ru:'Панда',kk:'Панда',r:'Добрый и старательный',k:'Мейірімді әрі еңбекқор',c:['#F6F4FA','#B9B2CC','#FFFFFF'],b:'#FFFFFF'},
+{id:'penguin',ru:'Пингвин',kk:'Пингвин',r:'Весёлый и целеустремлённый',k:'Көңілді әрі мақсатты',c:['#3A3478','#241F55','#5148A8'],b:'#FFFFFF'},
+{id:'capy',ru:'Капибара',kk:'Капибара',r:'Спокойный и надёжный',k:'Байсалды әрі сенімді',c:['#B57E52','#8A5733','#CF9A70'],b:'#D7AE88'},
+{id:'dog',ru:'Собака',kk:'Ит',r:'Верный и энергичный',k:'Адал әрі жігерлі',c:['#E3A25E','#B87530','#F2BC80'],b:'#FFF0D8'},
+{id:'dragon',ru:'Дракончик',kk:'Айдаһар',r:'Сильный и смелый',k:'Күшті әрі батыл',c:['#8F6CF2','#5F38C4','#AD90F8'],b:'#D9C9FF'},
+{id:'raccoon',ru:'Енот',kk:'Енот',r:'Любопытный и ловкий',k:'Қызық әрі епті',c:['#A5A8B8','#6E7287','#C2C5D2'],b:'#F2F2F7'},
+{id:'bear',ru:'Медвежонок',kk:'Аюша',r:'Добрый и поддерживающий',k:'Мейірімді әрі қолдаушы',c:['#B5774D','#8A5232','#CF946A'],b:'#F1D3B3'},
+{id:'axo',ru:'Аксолотль',kk:'Аксолотль',r:'Мудрый и заботливый',k:'Дана әрі қамқор',c:['#F9A8CE','#D9679F','#FFC6DF'],b:'#FFE3EF'}];
+const VM=[null,['#ffffff',.35],['#000000',.22],['#7138D8',.4]];
+const OC=['#7138D8','#241A3D','#F3E6CF','#E24B5C','#2BB6A3'];
+const INK='#1d1230';
+const mx=(a,t,k)=>{const n=i=>parseInt(a.substr(i,2),16),m=i=>parseInt(t.substr(i,2),16);return'#'+[1,3,5].map(i=>Math.round(n(i)+(m(i)-n(i))*k).toString(16).padStart(2,'0')).join('')};
+function Mir({children}){return h`<g transform="translate(200 0) scale(-1 1)">${children}</g>`}
+
+function PetArt({id,o={},size=160,fl}){
+ const A=PETS.find(p=>p.id===id)||PETS[0];const k=A.id;const vm=VM[o.v||0];const f=x=>vm?mx(x,vm[0],vm[1]):x;
+ const [m,d,l]=A.c.map(f);const bl=A.b;const oc=OC[o.oc||0];const sk='#00000033';
+ const ear={
+  fox:h`<path d="M44 74 L36 22 L88 56Z" fill=${m} stroke=${d} strokeWidth="3" strokeLinejoin="round"/><path d="M50 64 L46 38 L72 56Z" fill="#FFD9B8"/>`,
+  cat:h`<path d="M42 78 L44 28 L90 58Z" fill=${m} stroke=${d} strokeWidth="3" strokeLinejoin="round"/><path d="M50 68 L51 42 L74 58Z" fill="#F7B5C8"/>`,
+  raccoon:h`<path d="M42 78 L44 32 L90 58Z" fill=${m} stroke=${d} strokeWidth="3" strokeLinejoin="round"/><path d="M50 68 L52 44 L74 58Z" fill="#4A4560"/>`,
+  panda:h`<circle cx="52" cy="66" r="19" fill="#2A2238"/>`,
+  bear:h`<circle cx="52" cy="66" r="19" fill=${m} stroke=${d} strokeWidth="3"/><circle cx="52" cy="68" r="9" fill=${l}/>`,
+  capy:h`<circle cx="56" cy="68" r="13" fill=${m} stroke=${d} strokeWidth="3"/>`,
+  dog:h`<ellipse cx="40" cy="96" rx="17" ry="32" transform="rotate(12 40 96)" fill=${d}/>`,
+  dragon:h`<path d="M72 64 L64 26 L90 56Z" fill="#FFE9B8" stroke="#E5C88A" strokeWidth="2" strokeLinejoin="round"/><path d="M36 112 L6 84 L12 128 L36 138Z" fill=${d}/>`,
+  axo:h`<g fill="#EE6FA6"><ellipse cx="32" cy="78" rx="22" ry="7" transform="rotate(-28 32 78)"/><ellipse cx="24" cy="98" rx="22" ry="7"/><ellipse cx="32" cy="118" rx="22" ry="7" transform="rotate(28 32 118)"/></g>`,
+  penguin:h`<ellipse cx="30" cy="134" rx="12" ry="28" transform="rotate(14 30 134)" fill=${d}/>`}[k];
+ const pw={fox:36,cat:30,dog:30,raccoon:30,bear:22,capy:25,dragon:23,axo:26,panda:22}[k];
+ const eye=x=>h`<g className="eye"><circle cx=${x} cy="110" r="10" fill=${INK}/><circle cx=${x+3} cy="106" r="3.6" fill="#fff"/><circle cx=${x-3} cy="114" r="1.6" fill="#fff"/></g>`;
+ const top=o.top==='hoodie'?h`<g><path d="M36 150 Q100 134 164 150 L168 176 Q100 192 32 176Z" fill=${oc} stroke=${sk} strokeWidth="2"/><path d="M62 148 Q100 172 138 148" fill="none" stroke="#00000040" strokeWidth="4" strokeLinecap="round"/><path d="M92 162V178M108 162V178" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/></g>`
+  :o.top==='tee'?h`<g><path d="M40 152 Q100 140 160 152 L166 176 Q100 188 34 176Z" fill=${oc} stroke=${sk} strokeWidth="2"/><path d="M84 152 Q100 164 116 152" fill="none" stroke="#00000040" strokeWidth="3"/><path d="M100 164 l5 9 h-10z" fill="#ffffffcc"/></g>`
+  :o.top==='scarf'?h`<g><rect x="36" y="144" width="128" height="20" rx="10" fill=${oc} stroke=${sk} strokeWidth="2"/><rect x="118" y="154" width="22" height="36" rx="9" fill=${oc} stroke=${sk} strokeWidth="2"/><path d="M118 172H140" stroke="#ffffff55" strokeWidth="3"/></g>`:null;
+ const hat=o.hat==='cap'?h`<g><path d="M56 62 Q100 16 144 62Z" fill=${oc} stroke=${sk} strokeWidth="2"/><path d="M96 60 Q146 52 172 66 Q140 74 96 68Z" fill=${oc} stroke=${sk} strokeWidth="2"/><circle cx="100" cy="28" r="4" fill="#fff"/></g>`
+  :o.hat==='beanie'?h`<g><path d="M52 68 Q52 22 100 22 Q148 22 148 68Z" fill=${oc} stroke=${sk} strokeWidth="2"/><rect x="48" y="58" width="104" height="14" rx="7" fill="#ffffff40"/><circle cx="100" cy="17" r="9" fill="#fff" opacity=".9"/></g>`
+  :o.hat==='crown'?h`<g><path d="M62 62 L66 30 L84 46 L100 24 L116 46 L134 30 L138 62Z" fill="#FFC93C" stroke="#E09A1A" strokeWidth="3" strokeLinejoin="round"/><circle cx="100" cy="46" r="5" fill="#A78BFA"/></g>`:null;
+ const gl=o.gl==='round'?h`<g fill="#ffffff22" stroke="#EDE6FF" strokeWidth="4"><circle cx="74" cy="110" r="17"/><circle cx="126" cy="110" r="17"/><path d="M91 108 Q100 102 109 108" fill="none"/></g>`
+  :o.gl==='sun'?h`<g><rect x="54" y="97" width="40" height="28" rx="12" fill="#1a1030" stroke="#EDE6FF" strokeWidth="3"/><rect x="106" y="97" width="40" height="28" rx="12" fill="#1a1030" stroke="#EDE6FF" strokeWidth="3"/><path d="M94 106 Q100 102 106 106" stroke="#EDE6FF" strokeWidth="3" fill="none"/><path d="M60 104H70" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round"/></g>`:null;
+ const hp=o.hp?h`<g><path d="M42 100 Q40 34 100 34 Q160 34 158 100" fill="none" stroke=${oc} strokeWidth="9" strokeLinecap="round"/><rect x="30" y="92" width="20" height="38" rx="10" fill=${oc} stroke=${sk} strokeWidth="2"/><rect x="150" y="92" width="20" height="38" rx="10" fill=${oc} stroke=${sk} strokeWidth="2"/></g>`:null;
+ const ac=o.ac==='bow'?h`<g><path d="M100 158 L78 146 L78 170Z" fill="#FFC93C" stroke="#E09A1A" strokeWidth="2"/><path d="M100 158 L122 146 L122 170Z" fill="#FFC93C" stroke="#E09A1A" strokeWidth="2"/><circle cx="100" cy="158" r="6" fill="#E09A1A"/></g>`
+  :o.ac==='medal'?h`<g><path d="M90 146 L100 166 L110 146" stroke=${oc} strokeWidth="6" fill="none"/><circle cx="100" cy="170" r="11" fill="#FFC93C" stroke="#E09A1A" strokeWidth="3"/><path d="m100 164 2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#fff"/></g>`:null;
+ return h`<svg className=${'pet'+(fl?' fl':'')} width=${size} height=${size} viewBox="0 0 200 200" role="img" aria-label=${A.ru}>
+ <ellipse cx="100" cy="190" rx="54" ry="7" fill="#000" opacity=".28"/>
+ ${ear}<${Mir}>${ear}<//>
+ <rect x="32" y="56" width="136" height="124" rx="52" fill=${m} stroke=${d} strokeWidth="3"/>
+ <ellipse cx="78" cy="78" rx="34" ry="16" fill="#fff" opacity=".16"/>
+ ${k==='penguin'?h`<path d="M48 112 Q60 96 100 112 Q140 96 152 112 Q158 160 100 178 Q42 160 48 112Z" fill="#fff"/>`:null}
+ ${['fox','cat','dog','dragon','raccoon'].includes(k)?h`<ellipse cx="100" cy="164" rx="34" ry="16" fill=${bl} opacity=".85"/>`:null}
+ ${pw?h`<ellipse cx="100" cy="134" rx=${pw} ry=${pw*.7} fill=${k==='capy'?l:bl}/>`:null}
+ ${k==='fox'?h`<path d="M33 120 L60 112 L50 142Z M167 120 L140 112 L150 142Z" fill="#FFF1DE"/>`:null}
+ ${k==='cat'?h`<path d="M92 68L94 82M100 66V82M108 68L106 82" stroke=${d} strokeWidth="4" strokeLinecap="round"/>`:null}
+ ${k==='panda'?h`<g fill="#2A2238"><ellipse cx="74" cy="112" rx="15" ry="18" transform="rotate(20 74 112)"/><ellipse cx="126" cy="112" rx="15" ry="18" transform="rotate(-20 126 112)"/></g>`:null}
+ ${k==='raccoon'?h`<path d="M38 104 Q70 92 100 108 Q130 92 162 104 Q150 134 118 124 Q100 116 82 124 Q50 134 38 104Z" fill="#3A3450"/>`:null}
+ ${top}
+ <ellipse cx="68" cy="178" rx="22" ry="11" fill=${k==='panda'?'#2A2238':k==='penguin'?'#F5A524':l} stroke=${d} strokeWidth="3"/><ellipse cx="132" cy="178" rx="22" ry="11" fill=${k==='panda'?'#2A2238':k==='penguin'?'#F5A524':l} stroke=${d} strokeWidth="3"/>
+ ${eye(74)}${eye(126)}
+ ${k==='penguin'?h`<path d="M90 124 Q100 117 110 124 Q100 138 90 124Z" fill="#F5A524"/>`:h`<ellipse cx="100" cy="126" rx=${k==='capy'?8:5} ry=${k==='capy'?5.5:3.8} fill=${k==='dragon'?d:INK}/>`}
+ ${k==='dog'?h`<path d="M94 138 Q100 154 106 138Z" fill="#F26B8A"/>`:null}
+ ${k!=='penguin'?h`<path d="M91 136 Q100 145 109 136" fill="none" stroke=${INK} strokeWidth="3" strokeLinecap="round"/>`:null}
+ <circle cx="56" cy="130" r="8" fill="#FF8FB1" opacity=".4"/><circle cx="144" cy="130" r="8" fill="#FF8FB1" opacity=".4"/>
+ ${hp}${gl}${hat}${ac}</svg>`;
+}
+
+const PF0={name:'Ученик',nick:'student',pet:'',pn:'',o:{v:0,oc:0,top:'',hat:'',gl:'',hp:'',ac:''}};
+function gstat(){const P=ls();const res=P.res||[];const les=Object.values(P.lessons||{});const kn=Object.keys(P.known||{}).length;const dset=new Set([...(P.days||[]),...res.map(r=>Math.floor(r.d/864e5)),...les.map(l=>Math.floor((l.ts||0)/864e5))].filter(x=>x>0));const xp=kn*5+res.reduce((a,r)=>a+r.c*10+20,0)+les.filter(l=>l.x).length*30+(P.days||[]).length*30;return{xp,lv:Math.floor(xp/100)+1,cur:xp%100,days:dset.size,kn,perf:res.some(r=>r.n>=3&&r.c===r.n),res:res.length}}
+function ach(){const P=ls();const kn=P.known||{},days=gstat().days,res=P.res||[];return[res.length>0,Object.keys(kn).length>=10,res.some(r=>r.n>=3&&r.c===r.n),days>0,days>=3,S.some(s=>BANK.filter(b=>b.s===s.id).every(b=>kn[b.id]))]}
+const ITEMS={top:[['','Без одежды','Киімсіз'],['hoodie','Худи','Худи'],['tee','Футболка','Футболка'],['scarf','Шарф','Жалау орамал']],
+hat:[['','Без шапки','Бас киімсіз'],['cap','Кепка','Кепка'],['beanie','Шапка','Бөрік',['lvl',2]],['crown','Корона','Тәж',['perf']]],
+gl:[['','Без очков','Көзілдіріксіз'],['round','Круглые','Дөңгелек'],['sun','Солнцезащитные','Қара көзілдірік',['lvl',3]]],
+hp:[['','Без наушников','Құлаққапсыз'],['on','Наушники','Құлаққап',['lvl',2]]],
+ac:[['','Без аксессуара','Аксессуарсыз'],['bow','Бабочка','Көбелек'],['medal','Медаль','Медаль',['days',3]]]};
+const PL={ru:{edit:'Редактировать',save:'Сохранить',cancel:'Отмена',name:'Имя',nick:'Никнейм',cfg:'Настроить питомца',chg:'Сменить питомца',none:'Выбери личного талисмана',pick:'Выбрать',picked:'Выбран',pt:'Выбор питомца',ptd:'Питомец станет твоим талисманом и растёт вместе с твоей учёбой',ed:'Редактор питомца',tabs:['Одежда','Шапки','Очки','Наушники','Аксессуары','Цвет'],pn:'Имя питомца',reset:'Сбросить образ',done:'Готово',ach:'Достижения',how:'XP начисляется только за учёбу: карточка «Знаю» +5, верный ответ +10, завершённый тест +20, вопрос дня +30, пройденный урок +30. Всё считается из твоих сохранённых результатов. Это локальная демонстрация: данные хранятся только в этом браузере.',lk:['Ур.','дн. занятий','идеальный тест'],body:'Цвет питомца',cl:'Цвет одежды',lv:'Ур.'},
+kk:{edit:'Өзгерту',save:'Сақтау',cancel:'Болдырмау',name:'Аты',nick:'Лақап ат',cfg:'Питомецті баптау',chg:'Питомецті ауыстыру',none:'Жеке тұмарыңды таңда',pick:'Таңдау',picked:'Таңдалды',pt:'Питомец таңдау',ptd:'Питомец сенің тұмарыңа айналып, оқуыңмен бірге өседі',ed:'Питомец редакторы',tabs:['Киім','Бас киім','Көзілдірік','Құлаққап','Аксессуар','Түс'],pn:'Питомец аты',reset:'Образды тастау',done:'Дайын',ach:'Жетістіктер',how:'XP тек оқу үшін беріледі: «Білемін» карточкасы +5, дұрыс жауап +10, аяқталған тест +20, күн сұрағы +30, өтілген сабақ +30. Бәрі сақталған нәтижелерден есептеледі. Бұл — жергілікті демо: деректер тек осы браузерде сақталады.',lk:['Деңг.','күн жаттығу','мінсіз тест'],body:'Питомец түсі',cl:'Киім түсі',lv:'Деңг.'}};
+const lkt=(l,T)=>l[0]==='lvl'?T.lk[0]+' '+l[1]:l[0]==='days'?l[1]+' '+T.lk[1]:T.lk[2];
+const unl=(l,G)=>!l||(l[0]==='lvl'&&G.lv>=l[1])||(l[0]==='days'&&G.days>=l[1])||(l[0]==='perf'&&G.perf);
+
+function Profile({L,lang,pf,setPf,go,plan,onb,cal}){
+ const T=PL[lang];const G=gstat();const [ed,setEd]=useState(false);const [nm,setNm]=useState(pf.name);const [nk,setNk]=useState(pf.nick);const A=ach();const pet=PETS.find(p=>p.id===pf.pet);
+ const bs={padding:'12px 18px'};const XL={ru:['Всего XP','Уровень','Дней занятий','Карточек выучено'],kk:['Барлық XP','Деңгей','Жаттығу күні','Меңгерілген карточка']}[lang];
+ return h`<div className="pfg"><div className="pc1">
+ <div className="card o1" style=${{display:'flex',alignItems:'center',gap:14}}><div className="av">${(pf.name||'?').trim().charAt(0).toUpperCase()}</div>
+  <div style=${{flex:1,minWidth:0}}><div className="h1" style=${{fontSize:22,overflowWrap:'anywhere'}}>${pf.name}</div><div className="mut">@${pf.nick}</div></div>
+  <button className="ib" title=${T.edit} onClick=${()=>{setNm(pf.name);setNk(pf.nick);setEd(!ed)}}><${Ic} n="pencil"/></button></div>
+ ${ed&&h`<div className="card o2" style=${{display:'grid',gap:8}}><div className="mut">${T.name}</div><input className="inpt" value=${nm} maxLength="24" onChange=${e=>setNm(e.target.value)}/><div className="mut">${T.nick}</div><input className="inpt" value=${nk} maxLength="20" onChange=${e=>setNk(e.target.value.replace(/[^\w.]/g,''))}/><div style=${{display:'flex',gap:8,marginTop:4}}><button className="send" style=${bs} onClick=${()=>{setPf(p=>({...p,name:nm.trim()||p.name,nick:nk||p.nick}));setEd(false)}}>${T.save}</button><button className="chip" onClick=${()=>setEd(false)}>${T.cancel}</button></div></div>`}
+ <div className="card o2"><div className="mut">${{ru:'Подготовка к ЕНТ',kk:'ҰБТ-ға дайындық'}[lang]}</div><div style=${{fontWeight:700,margin:'4px 0 10px'}}>${plan.target} · ${plan.subs.map(x=>sub(x)[lang]).join(', ')} · ${plan.mins} ${{ru:'мин/день',kk:'мин/күн'}[lang]}</div><${WkLine} lang=${lang}/><button className="chip" onClick=${cal} style=${{marginRight:8}}><${Ic} n="calendar" s=${15}/> ${{ru:'Календарь',kk:'Күнтізбе'}[lang]}</button><button className="chip" onClick=${onb}>${{ru:'Изменить цель и план',kk:'Мақсат пен жоспарды өзгерту'}[lang]}</button></div>
+ <div className="card o4"><div className="sg">${[G.xp,G.lv,G.days,G.kn].map((v,i)=>h`<div key=${i}><div className="big">${v}</div><div className="mut">${XL[i]}</div></div>`)}</div></div>
+ <div className="o5"><div className="sec" style=${{marginTop:0}}><${Ic} n="trophy"/> ${T.ach}</div>
+ <div className="ach">${EL[lang].a.map((n,j)=>h`<div key=${j} className=${'card'+(A[j]?'':' off')}><${Ic} n=${['rocket','layers','target','calendar','flame','award'][j]} s=${26}/><div className="mut">${n}</div></div>`)}</div></div>
+ <div className="dem o6"><${Ic} n="info" s=${14}/> ${T.how}</div></div>
+ <div className="pc2">${pet?h`<div className="card o3" style=${{textAlign:'center'}}><div className="stage"><${PetArt} id=${pet.id} o=${pf.o} size=${250} fl=${1}/></div>
+  <div className="h1" style=${{fontSize:22}}>${pf.pn||pet[lang]}</div><div className="mut">${pet[lang]}</div>
+  <div style=${{margin:'10px 0 4px'}}><span className="lvb">${T.lv} ${G.lv}</span></div><div className="mut">${G.cur} / 100 XP</div><div className="bar"><i style=${{width:G.cur+'%'}}></i></div>
+  <div style=${{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',marginTop:14}}><button className="send" style=${bs} onClick=${()=>go(6)}><${Ic} n="shirt"/> ${T.cfg}</button><button className="chip" onClick=${()=>go(5)}>${T.chg}</button></div></div>`
+ :h`<div className="card o3" style=${{textAlign:'center'}}><${Orb} size=${70}/><div style=${{fontWeight:800,margin:'8px 0 12px'}}>${T.none}</div><button className="send" style=${bs} onClick=${()=>go(5)}>${T.pick}</button></div>`}</div></div>`;
+}
+
+function PetPick({lang,pf,setPf,go}){
+ const T=PL[lang];
+ return h`<div><div className="h1" style=${{fontSize:24}}>${T.pt}</div><div className="mut" style=${{margin:'4px 0 14px'}}>${T.ptd}</div>
+ <div className="pgrid">${PETS.map(p=>h`<div key=${p.id} className=${'card pc'+(pf.pet===p.id?' sel':'')}><${PetArt} id=${p.id} size=${118}/><b style=${{display:'block'}}>${p[lang]}</b><div className="mut" style=${{fontSize:12,minHeight:34}}>${lang==='ru'?p.r:p.k}</div>
+  <button className=${pf.pet===p.id?'chip on':'send'} style=${{padding:'9px 16px',marginTop:6}} onClick=${()=>{setPf(x=>({...x,pet:p.id,pn:x.pet===p.id?x.pn:p[lang]}));go(4)}}>${pf.pet===p.id?T.picked:T.pick}</button></div>`)}</div></div>`;
+}
+
+function Editor({L,lang,pf,setPf,go}){
+ const T=PL[lang];const G=gstat();const [tb,setTb]=useState(0);const pet=PETS.find(p=>p.id===pf.pet);
+ if(!pet)return h`<div className="card" style=${{textAlign:'center'}}><div style=${{fontWeight:800,marginBottom:12}}>${T.none}</div><button className="send" style=${{padding:'12px 18px'}} onClick=${()=>go(5)}>${T.pick}</button></div>`;
+ const K=['top','hat','gl','hp','ac','col'];const ik=['shirt','crown','glasses','headphones','sparkles','palette'];
+ const so=p=>setPf(x=>({...x,o:{...x.o,...p}}));const o=pf.o;
+ return h`<div className="edg"><div className="edl"><div className="card stage"><${PetArt} id=${pet.id} o=${o} size=${300} fl=${1}/></div></div><div className="edr">
+ <input className="inpt" value=${pf.pn} maxLength="18" placeholder=${T.pn} onChange=${e=>setPf(x=>({...x,pn:e.target.value}))}/>
+ <div className="tabs" style=${{marginTop:12}}>${T.tabs.map((n,i)=>h`<button key=${i} className=${'tab'+(tb===i?' on':'')} onClick=${()=>setTb(i)}><${Ic} n=${ik[i]}/> ${n}</button>`)}</div>
+ <div className="card" style=${{marginTop:8}}>${K[tb]!=='col'?h`<div style=${{display:'flex',flexWrap:'wrap',gap:8}}>${ITEMS[K[tb]].map(it=>{const ok=unl(it[3],G);return h`<button key=${it[0]} disabled=${!ok} className=${'chip'+(o[K[tb]]===it[0]?' on':'')+(ok?'':' lockd')} onClick=${()=>so({[K[tb]]:it[0]})}>${ok?null:h`<${Ic} n="lock" s=${14}/>`} ${lang==='ru'?it[1]:it[2]}${ok?'':' · '+lkt(it[3],T)}</button>`})}</div>`
+  :h`<div><div className="mut">${T.body}</div><div className="swr">${[0,1,2,3].map(i=>h`<button key=${i} className=${'sw'+((o.v||0)===i?' on':'')} style=${{background:VM[i]?mx(pet.c[0],VM[i][0],VM[i][1]):pet.c[0]}} onClick=${()=>so({v:i})}></button>`)}</div><div className="mut" style=${{marginTop:12}}>${T.cl}</div><div className="swr">${OC.map((c,i)=>h`<button key=${i} className=${'sw'+((o.oc||0)===i?' on':'')} style=${{background:c}} onClick=${()=>so({oc:i})}></button>`)}</div></div>`}</div>
+ <div style=${{display:'flex',gap:8,marginTop:12}}><button className="send" style=${{padding:'12px 20px'}} onClick=${()=>go(4)}>${T.done}</button><button className="chip" onClick=${()=>so({v:0,oc:0,top:'',hat:'',gl:'',hp:'',ac:''})}>${T.reset}</button></div></div></div>`;
+}
+
+/* ===== Architecture: Home(0) · Подготовка/Prep(2) · ИИ-репетитор(1) · Профиль(4,5,6); onboarding gate ===== */
+const NP=[0,2,1,4],NG=[[0],[2],[1],[3,4,5,6]];
+const THEORY={
+'math:0':{ru:{p:'Уравнение — равенство с неизвестным. Чтобы решить линейное уравнение ax + b = c, перенеси числа в одну сторону и раздели на a. Квадратное уравнение ax² + bx + c = 0 решают через дискриминант D = b² − 4ac или теорему Виета.',k:'Числа вправо, неизвестное влево. В квадратном уравнении считай D.'},kk:{p:'Теңдеу — белгісізі бар теңдік. ax + b = c сызықтық теңдеуін шешу үшін сандарды бір жаққа көшіріп, a-ға бөл. ax² + bx + c = 0 квадрат теңдеуін D = b² − 4ac дискриминанты немесе Виет теоремасы арқылы шешеді.',k:'Сандарды оңға, белгісізді солға. Квадрат теңдеуде D есепте.'}},
+'math:1':{ru:{p:'Сумма углов треугольника равна 180°. Площадь круга S = πr², длина окружности C = 2πr, площадь треугольника S = ½ · a · h. Всегда выписывай данные и нужную формулу.',k:'Выпиши данные, выбери формулу, подставь числа.'},kk:{p:'Үшбұрыш бұрыштарының қосындысы 180°. Дөңгелек ауданы S = πr², шеңбер ұзындығы C = 2πr, үшбұрыш ауданы S = ½ · a · h. Әрдайым берілгенді және керекті формуланы жаз.',k:'Берілгенді жаз, формуланы таңда, сандарды қой.'}},
+'phys:0':{ru:{p:'Второй закон Ньютона: ускорение прямо пропорционально силе и обратно пропорционально массе, a = F / m. Сила измеряется в ньютонах (Н), ускорение в м/с², масса в кг.',k:'Больше сила — больше ускорение, больше масса — меньше.'},kk:{p:'Ньютонның екінші заңы: үдеу күшке тура, массаға кері пропорционал, a = F / m. Күш ньютонмен (Н), үдеу м/с², масса кг-мен өлшенеді.',k:'Күш көп — үдеу көп, масса көп — үдеу аз.'}},
+'phys:1':{ru:{p:'Закон Ома для участка цепи: I = U / R. Сила тока измеряется в амперах (А), напряжение в вольтах (В), сопротивление в омах (Ом). При постоянном R ток растёт вместе с напряжением.',k:'Ток = напряжение ÷ сопротивление.'},kk:{p:'Тізбек бөлігі үшін Ом заңы: I = U / R. Ток күші амперлермен (А), кернеу вольтпен (В), кедергі омдармен (Ом) өлшенеді. R тұрақты болса, кернеу артқанда ток та артады.',k:'Ток = кернеу ÷ кедергі.'}},
+'hist:0':{ru:{p:'Казахское ханство образовалось в 1465 году в Семиречье. Его основали султаны Керей и Жанибек, отделившиеся от хана Абулхаира. Ханство объединило кочевые племена и стало основой казахской государственности.',k:'1465 год, Керей и Жанибек, Семиречье.'},kk:{p:'Қазақ хандығы 1465 жылы Жетісуда құрылды. Оны Әбілқайыр ханнан бөлінген Керей мен Жәнібек сұлтандар негіздеді. Хандық көшпелі тайпаларды біріктіріп, қазақ мемлекеттілігінің негізі болды.',k:'1465 жыл, Керей мен Жәнібек, Жетісу.'}},
+'hist:1':{ru:{p:'В 1917 году возникла партия «Алаш» во главе с Алиханом Бокейханом. 16 декабря 1991 года была провозглашена независимость Республики Казахстан.',k:'Алаш — 1917, независимость — 1991.'},kk:{p:'1917 жылы Әлихан Бөкейхан басқарған «Алаш» партиясы құрылды. 1991 жылы 16 желтоқсанда Қазақстан Республикасының тәуелсіздігі жарияланды.',k:'Алаш — 1917, тәуелсіздік — 1991.'}},
+'read:0':{ru:{p:'Главная мысль — то, что автор хочет донести до читателя. Чтобы её найти, прочитай заголовок и первый абзац, выдели повторяющиеся ключевые слова и посмотри на заключительный абзац: там часто стоит вывод.',k:'Заголовок, ключевые слова, вывод в конце.'},kk:{p:'Негізгі ой — автордың оқырманға жеткізгісі келетін ойы. Оны табу үшін тақырып пен бірінші абзацты оқы, қайталанатын кілт сөздерді бөліп ал және соңғы абзацқа назар аудар: қорытынды көбіне сонда.',k:'Тақырып, кілт сөздер, соңындағы қорытынды.'}},
+'read:1':{ru:{p:'Синонимы — слова, близкие по значению (быстрый — скорый). Эпитет — образное определение («золотая осень»). Смотри на смысл в контексте, а не на отдельное слово.',k:'Синоним — близкий смысл, эпитет — образное определение.'},kk:{p:'Синонимдер — мағынасы жақын сөздер (жылдам — тез). Эпитет — бейнелі анықтауыш («алтын күз»). Жеке сөзге емес, контекстегі мағынаға қара.',k:'Синоним — жақын мағына, эпитет — бейнелі анықтауыш.'}},
+'mlit:0':{ru:{p:'Процент — сотая часть числа. Чтобы найти p% от числа, умножь его на p / 100. Скидка или рост считаются от исходной цены: новая цена = старая · (1 ± p / 100).',k:'p% от числа = число · p / 100.'},kk:{p:'Пайыз — санның жүзден бір бөлігі. Саннан p% табу үшін оны p / 100-ге көбейт. Жеңілдік немесе өсім бастапқы бағадан есептеледі: жаңа баға = ескі баға · (1 ± p / 100).',k:'Саннан p% = сан · p / 100.'}},
+'mlit:1':{ru:{p:'Среднее арифметическое — сумма чисел, делённая на их количество. Скорость v = s / t: расстояние, делённое на время. Всегда проверяй единицы измерения.',k:'Среднее = сумма ÷ количество; v = s ÷ t.'},kk:{p:'Орта арифметикалық — сандар қосындысын олардың санына бөлу. Жылдамдық v = s / t: қашықтықты уақытқа бөлу. Өлшем бірліктерін әрдайым тексер.',k:'Орташа = қосынды ÷ саны; v = s ÷ t.'}}};
+const KBM={'math:0':['math',0],'phys:0':['phys',0],'hist:0':['hist',0],'read:0':['read',0],'mlit:0':['mlit',0]};
+const STEPS=['t','e','p','x','r'];
+const tn=(sid,t,l)=>TOP[sid][t][l==='ru'?0:1];
+const planOrder=pl=>[...pl.subs.filter(s=>s==='math'||s==='phys'),'hist','read','mlit'].flatMap(s=>[0,1].map(t=>s+':'+t));
+const dayN=()=>Math.floor(Date.now()/864e5);
+function core(pl){const P=ls();const ord=planOrder(pl);const les=P.lessons||{};const done=ord.filter(k=>les[k]&&les[k].x).length;const res=P.res||[];const tc=res.reduce((a,r)=>a+r.c,0),tq=res.reduce((a,r)=>a+r.n,0);const acc=tq?tc/tq:0;const next=ord.find(k=>!(les[k]&&les[k].x));const nl=next&&les[next];
+ return{P,ord,les,done,total:ord.length,acc,ready:Math.round(50*done/ord.length+50*acc),next,started:!!(nl&&(nl.t||nl.e||nl.p)),res,wrong:BANK.filter(b=>(P.wrong||{})[b.id])}}
+function todayPlan(c,pl){const d=dayN();const it=[];c.ord.filter(k=>c.les[k]&&c.les[k].x&&Math.floor(c.les[k].ts/864e5)===d).forEach(k=>it.push({k:'lesson',key:k,min:15,ok:1}));
+ const rest=[];if(c.next)rest.push({k:'lesson',key:c.next,min:15});if(!(c.P.days||[]).includes(d))rest.push({k:'daily',min:3});if(c.wrong.length)rest.push({k:'errors',min:10});
+ let t=0;rest.forEach((x,i)=>{t+=x.min;if(i===0||t<=pl.mins)it.push(x)});return it}
+function mkAI(kind,sid,tp,qid,lang){
+ const qs=BANK.filter(b=>b.s===sid&&b.tp===tp);const th=THEORY[sid+':'+tp];const ti=tn(sid,tp,lang);
+ const QR=q=>{const f=l=>({t:q.q[l],s:[(l==='ru'?'Решение: ':'Шешуі: ')+q.e[l]],a:(l==='ru'?'Верный ответ: ':'Дұрыс жауап: ')+LET[q.c]+') '+q.o[l][q.c]});return{ru:f('ru'),kk:f('kk')}};
+ const U={ru:{simple:'Объясни проще: ',example:'Покажи ещё один пример: ',practice:'Создай тренировочные вопросы: ',why:'Объясни разбор: '},kk:{simple:'Қарапайым түсіндір: ',example:'Тағы бір мысал көрсет: ',practice:'Жаттығу сұрақтарын құрастыр: ',why:'Талдауды түсіндір: '}}[lang];
+ if(kind==='why'){const q=BANK[qid];return{user:U.why+q.q[lang],entry:QR(q)}}
+ if(kind==='example'){const q=qs[1]||qs[0];return{user:U.example+ti,entry:QR(q)}}
+ if(kind==='practice')return{user:U.practice+ti,entry:{ru:{t:'Тренировочные вопросы',s:qs.map((q,i)=>(i+1)+') '+q.q.ru),a:'Пройди их в уроке: шаги «Практика» и «Тест»'},kk:{t:'Жаттығу сұрақтары',s:qs.map((q,i)=>(i+1)+') '+q.q.kk),a:'Оларды сабақта өт: «Практика» және «Тест» қадамдары'}}};
+ const sn=l=>th[l].p.match(/[^.!?]+[.!?]/g)||[th[l].p];
+ return{user:U.simple+ti,entry:{ru:{t:tn(sid,tp,'ru'),s:sn('ru').map(x=>x.trim()),a:th.ru.k},kk:{t:tn(sid,tp,'kk'),s:sn('kk').map(x=>x.trim()),a:th.kk.k}}}}
+const PP={ru:{prep:'Подготовка',path:'Предмет → Тема → Теория → Пример → Практика → Тест → Разбор ошибок',subs:'Предметы',tools:'Инструменты',tl:['Карточки','Тесты','Вопрос дня','Работа над ошибками','Результаты'],steps:['Теория','Пример','Практика','Тест','Разбор ошибок'],topics:'Темы',open:'Открыть',cont:'Продолжить',start:'Начать',prof:'Профильный',nxt:'Следующий урок',gotit:'Понятно, дальше',key:'Запомни',ex:'Разбор задачи по шагам',next:'Дальше',noerr:'По этой теме ошибок нет',err:'Твои ошибки по теме',fin:'Урок завершён',nl:'К следующему уроку',hub:'К разделу «Подготовка»',aih:'Спроси ИИ-репетитора по этой теме',ai:['Задать вопрос','Объяснить проще','Разобрать задачу','Ещё пример','Тренировочные вопросы'],step:'Шаг',of:'из',cards:'Карточки по предмету',test:'Тест по предмету',done:'Пройдено тем',askai:'Спросить ИИ',inplan:'в плане'},
+kk:{prep:'Дайындық',path:'Пән → Тақырып → Теория → Мысал → Практика → Тест → Қателерді талдау',subs:'Пәндер',tools:'Құралдар',tl:['Карточкалар','Тесттер','Күн сұрағы','Қателермен жұмыс','Нәтижелер'],steps:['Теория','Мысал','Практика','Тест','Қателерді талдау'],topics:'Тақырыптар',open:'Ашу',cont:'Жалғастыру',start:'Бастау',prof:'Бейіндік',nxt:'Келесі сабақ',gotit:'Түсінікті, әрі қарай',key:'Есте сақта',ex:'Есепті қадамдап талдау',next:'Әрі қарай',noerr:'Бұл тақырып бойынша қате жоқ',err:'Тақырып бойынша қателерің',fin:'Сабақ аяқталды',nl:'Келесі сабаққа',hub:'«Дайындық» бөліміне',aih:'Бұл тақырып бойынша ЖИ-репетиторден сұра',ai:['Сұрақ қою','Қарапайым түсіндіру','Есепті талдау','Тағы мысал','Жаттығу сұрақтары'],step:'Қадам',of:'/',cards:'Пән бойынша карточкалар',test:'Пән бойынша тест',done:'Өтілген тақырып',askai:'ЖИ-ден сұрау',inplan:'жоспарда'}};
+
+function Crumb({items}){return h`<div className="crumb">${items.map((c,i)=>h`<span key=${i}>${i>0&&h`<i>›</i>`}${c[1]?h`<button onClick=${c[1]}>${c[0]}</button>`:h`<b>${c[0]}</b>`}</span>`)}</div>`}
+
+function Lesson({sid,tp,lang,T,E,save,les,askAI,plan,onNext}){
+ const key=sid+':'+tp;const L1=les[key]||{};const qs=BANK.filter(b=>b.s===sid&&b.tp===tp);const th=THEORY[key][lang];const title=tn(sid,tp,lang);const w=ls().wrong||{};
+ const [n,setN]=useState(()=>{const i=STEPS.findIndex(s=>!L1[s]);return i<0?4:(plan.level==='high'&&i<2&&!L1.t?2:i)});
+ const mk=s=>save(p=>({...p,lessons:{...(p.lessons||{}),[key]:{...((p.lessons||{})[key]||{}),[s]:1,ts:Date.now()}}}));
+ useEffect(()=>{if(n===4&&!L1.r)mk('r')},[n]);
+ const q0=qs[0],kb=KBM[key]?KB[KBM[key][0]][KBM[key][1]][lang]:null;const nav=(b,t)=>h`<button className="send" style=${{padding:'12px 22px',marginTop:14}} onClick=${b}>${t}</button>`;
+ let body;
+ if(n===0)body=h`<div className="card"><p style=${{marginTop:0,lineHeight:1.6}}>${th.p}</p><div className="ans"><b>${T.key}:</b> ${th.k}</div>${nav(()=>{mk('t');setN(1)},T.gotit)}</div>`;
+ else if(n===1)body=h`<div className="card"><b>${q0.q[lang]}</b>${q0.o[lang].map((o,k)=>h`<div key=${k} className=${'opt'+(k===q0.c?' ok':'')} style=${{cursor:'default'}}><b>${LET[k]}</b>${o}</div>`)}<div className="res ok">${q0.e[lang]}</div>
+  ${kb&&h`<div className="mut" style=${{marginTop:12}}>${T.ex}: ${kb.q}</div>`}${kb&&kb.s.map((x,j)=>h`<${Step} key=${j} t=${x} n=${j+1}/>`)}${nav(()=>{mk('e');setN(2)},T.next)}</div>`;
+ else if(n===2)body=h`<div><${Quiz} key="p" auto=${1} pool=${[qs[1]||qs[0]]} lang=${lang} E=${E} save=${save} ai=${(k,q)=>askAI(k,sid,tp,q)} onEnd=${()=>mk('p')}/>${L1.p&&nav(()=>setN(3),T.next)}</div>`;
+ else if(n===3)body=h`<div><${Quiz} key="x" pool=${qs} lang=${lang} E=${E} save=${save} ai=${(k,q)=>askAI(k,sid,tp,q)} onEnd=${(c,m,t)=>save(p=>({...p,res:[{s:sid,c,n:m,t,d:Date.now()},...(p.res||[])].slice(0,20),lessons:{...(p.lessons||{}),[key]:{...((p.lessons||{})[key]||{}),x:1,ts:Date.now()}}}))}/>${L1.x&&nav(()=>setN(4),T.next)}</div>`;
+ else{const bad=qs.filter(b=>w[b.id]);body=h`<div className="card">${L1.x&&h`<div className="res ok" style=${{marginTop:0}}><${Ic} n="check"/> ${T.fin}</div>`}<b style=${{display:'block',marginTop:10}}>${bad.length?T.err:T.noerr}</b>
+  ${bad.map(b=>h`<div key=${b.id} className="row" style=${{display:'block'}}><div>${b.q[lang]}</div><div className="mut">${LET[b.c]}) ${b.o[lang][b.c]}. ${b.e[lang]}</div><button className="chip" style=${{marginTop:8}} onClick=${()=>askAI('why',sid,tp,b.id)}><${Ic} n="sparkles" s=${15}/> ${T.askai}</button></div>`)}${nav(onNext,T.nl)}</div>`}
+ const ik=['sparkles','lightbulb','sigma','layers','filetext'],ak=['ask','simple','task','example','practice'];
+ return h`<div><div className="h1" style=${{fontSize:24}}>${title}</div><div className="tabs" style=${{margin:'10px 0'}}>${T.steps.map((s,i)=>h`<button key=${i} className=${'tab'+(n===i?' on':'')} onClick=${()=>setN(i)}>${L1[STEPS[i]]?h`<${Ic} n="check" s=${15}/>`:null} ${i+1}. ${s}</button>`)}</div>
+ ${body}
+ <div className="card" style=${{marginTop:14}}><div className="mut" style=${{marginBottom:8}}><${Ic} n="sparkles"/> ${T.aih}</div><div style=${{display:'flex',flexWrap:'wrap',gap:8}}>${ak.map((k,i)=>h`<button key=${k} className="chip" onClick=${()=>askAI(k,sid,tp)}><${Ic} n=${ik[i]} s=${15}/> ${T.ai[i]}</button>`)}</div></div></div>`;
+}
+
+function Prep({L,lang,plan,v0,askAI}){
+ const T=PP[lang];const E=EL[lang];const [v,setV]=useState(v0||{v:'hub'});const [,tk]=useState(0);
+ const save=f=>{const n=f(ls());try{localStorage.setItem('aicoach_v1',JSON.stringify(n))}catch(e){}tk(x=>x+1)};
+ const c=core(plan);const les=c.les;const sd=sid=>[0,1].filter(t=>(les[sid+':'+t]||{}).x).length;const sj=v.sid&&sub(v.sid);
+ const cr=[[T.prep,v.v==='hub'?null:()=>setV({v:'hub'})]];if(sj)cr.push([sj[lang],v.v==='subj'?null:()=>setV({v:'subj',sid:v.sid})]);if(v.v==='lesson')cr.push([tn(v.sid,v.tp,lang),null]);if(v.v==='tool')cr.push([T.tl[v.tool],null]);if(v.v==='cal')cr.push([CL[lang].title,null]);
+ const order=[...plan.subs,'hist','read','mlit'];const all=[...order,...S.map(s=>s.id).filter(x=>!order.includes(x))];
+ const nx=k=>c.ord.find(z=>z!==k&&!(les[z]&&les[z].x));
+ const open=(sid,t)=>setV({v:'lesson',sid,tp:t});
+ let body;
+ if(v.v==='hub')body=h`<div><h1 className="h1">${T.prep}</h1><div className="mut" style=${{margin:'4px 0 14px'}}>${T.path}</div>
+  ${c.next&&h`<div className="card hero2"><div className="mut" style=${{color:'#e6dcff'}}>${T.nxt}</div><div className="h1" style=${{fontSize:22,margin:'4px 0'}}>${tn(...c.next.split(':').map((x,i)=>i?+x:x),lang)}</div><button className="cta" onClick=${()=>{const[a,b]=c.next.split(':');open(a,+b)}}>${c.started?T.cont:T.start}<${Ic} n="chevr"/></button></div>`}
+  <${CalEntry} lang=${lang} open=${()=>setV({v:'cal'})}/><div className="sec">${T.subs}</div><div className="sgrid">${all.map(id=>{const s=sub(id);return h`<div key=${id} className="card hv sc" onClick=${()=>setV({v:'subj',sid:id})}><div className="ic sm"><${Ic} n=${s.i}/></div><b>${s[lang]}</b><div className="bar"><i style=${{width:sd(id)*50+'%'}}></i></div><div className="mut" style=${{marginTop:4,fontSize:12}}>${T.done}: ${sd(id)}/2${plan.subs.includes(id)?' · '+T.prof:''}</div></div>`})}</div>
+  <div className="sec">${T.tools}</div><div className="sgrid">${T.tl.map((n,i)=>h`<div key=${i} className="card hv sc" onClick=${()=>setV({v:'tool',tool:i})}><div className="ic sm"><${Ic} n=${['layers','filetext','calendar','repeat','chart'][i]}/></div><b>${n}</b>${i===3&&c.wrong.length?h`<div className="mut">${c.wrong.length}</div>`:null}</div>`)}</div></div>`;
+ else if(v.v==='subj')body=h`<div><h1 className="h1">${sj[lang]}</h1><div className="sec">${T.topics}</div>${[0,1].map(t=>{const l1=les[v.sid+':'+t]||{};return h`<div key=${t} className="card" style=${{marginBottom:12}}><div style=${{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}><div style=${{flex:1,minWidth:150}}><b>${tn(v.sid,t,lang)}</b><div className="path">${T.steps.map((s,i)=>h`<span key=${i} className=${l1[STEPS[i]]?'on':''}>${s}</span>`)}</div></div><button className="send" style=${{padding:'11px 20px'}} onClick=${()=>open(v.sid,t)}>${l1.x?T.open:(l1.t||l1.e||l1.p)?T.cont:T.start}</button></div></div>`})}
+  <div style=${{display:'flex',gap:8,flexWrap:'wrap'}}><button className="chip" onClick=${()=>setV({v:'tool',tool:0,sid:v.sid})}><${Ic} n="layers" s=${15}/> ${T.cards}</button><button className="chip" onClick=${()=>setV({v:'tool',tool:1,sid:v.sid})}><${Ic} n="filetext" s=${15}/> ${T.test}</button></div></div>`;
+ else if(v.v==='lesson')body=h`<${Lesson} key=${v.sid+':'+v.tp} sid=${v.sid} tp=${v.tp} lang=${lang} T=${T} E=${E} save=${save} les=${les} askAI=${askAI} plan=${plan} onNext=${()=>{const k=nx(v.sid+':'+v.tp);if(k){const[a,b]=k.split(':');open(a,+b)}else setV({v:'hub'})}}/>`;
+ else if(v.v==='cal')body=h`<${Cal} lang=${lang} plan=${plan} nav=${setV} askAI=${askAI}/>`;else body=h`<${Ent} key=${v.tool+'|'+(v.sid||'')} L=${L} lang=${lang} done=${()=>{}} t0=${v.tool} s0=${v.sid} ai=${(k,q)=>askAI(k,BANK[q].s,BANK[q].tp,q)}/>`;
+ return h`<div className="entw"><${Crumb} items=${cr}/>${body}</div>`;
+}
+
+const OB={ru:{tag:'Твой персональный ИИ-репетитор для подготовки к ЕНТ',feats:['Персональный план','Предметы и теория','Тесты и карточки','Разбор ошибок','ИИ-репетитор','Готовность к ЕНТ'],start:'Настроить подготовку (1 минута)',q1:'Какая у тебя цель?',goals:['Грант','Поступить в вуз','Улучшить результат'],tgt:'Желаемый балл ЕНТ',q2:'Профильные предметы',q2n:'Сейчас в приложении доступны эти два. Выбери хотя бы один.',q3:'Твой текущий уровень',lv:['Только начинаю','Средний','Уверенный'],q4:'Сколько времени в день можешь заниматься?',min:'мин',next:'Далее',back:'Назад',pl:'Твой план',plh:'План составлен по твоим ответам по правилам приложения, ИИ для этого не используется.',go:'Начать подготовку',cancel:'Отмена',daily:'Ежедневно',first:'Первые уроки',foot:'Данные хранятся только на этом устройстве.'},
+kk:{tag:'ҰБТ-ға дайындалуға арналған жеке ЖИ-репетиторың',feats:['Жеке жоспар','Пәндер мен теория','Тесттер мен карточкалар','Қателерді талдау','ЖИ-репетитор','ҰБТ-ға дайындық деңгейі'],start:'Дайындықты баптау (1 минут)',q1:'Мақсатың қандай?',goals:['Грант','Жоғары оқу орнына түсу','Нәтижені жақсарту'],tgt:'ҰБТ-дағы қалаған балл',q2:'Бейіндік пәндер',q2n:'Қазір қолданбада осы екеуі бар. Кемінде біреуін таңда.',q3:'Қазіргі деңгейің',lv:['Енді бастадым','Орташа','Сенімдімін'],q4:'Күніне қанша уақыт оқи аласың?',min:'мин',next:'Әрі қарай',back:'Артқа',pl:'Сенің жоспарың',plh:'Жоспар жауаптарың бойынша қолданба ережелерімен құрастырылды, бұған ЖИ қолданылмайды.',go:'Дайындықты бастау',cancel:'Болдырмау',daily:'Күн сайын',first:'Алғашқы сабақтар',foot:'Деректер тек осы құрылғыда сақталады.'}};
+function Onb({lang,setLang,plan,onDone,onCancel}){
+ const T=OB[lang];const [i,setI]=useState(plan?1:0);const [g,setG]=useState(plan||{goal:0,target:100,subs:['math'],level:1,mins:30});
+ const so=p=>setG(x=>({...x,...p}));const tg=s=>so({subs:g.subs.includes(s)?(g.subs.length>1?g.subs.filter(z=>z!==s):g.subs):[...g.subs,s]});
+ const ch=(on,f,t,k)=>h`<button key=${k} className=${'chip big'+(on?' on':'')} onClick=${f}>${t}</button>`;
+ const ord=planOrder(g);
+ const body=[
+ h`<div><div className="orbw" style=${{'--s':'90px',display:'grid'}}><${Orb} size=${90}/></div><h1 className="h1" style=${{textAlign:'center',margin:'16px 0 6px'}}>AI Coach</h1><div style=${{textAlign:'center',fontSize:18}}>${T.tag}</div><div className="feats">${T.feats.map((f,k)=>h`<span key=${k}><${Ic} n="check" s=${15}/> ${f}</span>`)}</div></div>`,
+ h`<div><h2 className="h1" style=${{fontSize:22}}>${T.q1}</h2><div className="opts">${T.goals.map((x,k)=>ch(g.goal===k,()=>so({goal:k}),x,k))}</div><div className="mut" style=${{marginTop:16}}>${T.tgt}</div><div className="stepper" style=${{display:'flex',alignItems:'center',gap:14,marginTop:6}}><button onClick=${()=>so({target:Math.max(70,g.target-5)})}>−</button><span className="big">${g.target}</span><button onClick=${()=>so({target:Math.min(140,g.target+5)})}>+</button></div></div>`,
+ h`<div><h2 className="h1" style=${{fontSize:22}}>${T.q2}</h2><div className="mut" style=${{margin:'4px 0 10px'}}>${T.q2n}</div><div className="opts">${['math','phys'].map(s=>ch(g.subs.includes(s),()=>tg(s),sub(s)[lang],s))}</div></div>`,
+ h`<div><h2 className="h1" style=${{fontSize:22}}>${T.q3}</h2><div className="opts">${T.lv.map((x,k)=>ch(g.level===k,()=>so({level:k}),x,k))}</div></div>`,
+ h`<div><h2 className="h1" style=${{fontSize:22}}>${T.q4}</h2><div className="opts">${[15,30,60,90].map(m=>ch(g.mins===m,()=>so({mins:m}),m+' '+T.min,m))}</div></div>`,
+ h`<div><h2 className="h1" style=${{fontSize:22}}>${T.pl}</h2><div className="mut" style=${{margin:'4px 0 10px'}}>${T.plh}</div><div className="card"><div className="row"><span>${T.goals[g.goal]} · ${g.target}</span><span className="pill">${sub('math')&&T.daily} ${g.mins} ${T.min}</span></div>${g.subs.concat(['hist','read','mlit']).map(s=>h`<div key=${s} className="row"><span><${Ic} n=${sub(s).i}/> ${sub(s)[lang]}</span></div>`)}<div className="mut" style=${{marginTop:8}}>${T.first}: ${ord.slice(0,3).map(k=>tn(...k.split(':').map((x,j)=>j?+x:x),lang)).join(' → ')}</div></div></div>`][i];
+ const last=i===5;
+ return h`<div className="ob"><div className="card obc"><div style=${{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}><div className="mut">${i>0?i+' / 5':''}</div><div className="seg">${['ru','kk'].map(l=>h`<button key=${l} className=${lang===l?'on':''} onClick=${()=>setLang(l)}>${l==='ru'?'RU':'ҚАЗ'}</button>`)}</div></div>${body}
+ <div style=${{display:'flex',gap:8,marginTop:20}}>${i>(plan?1:0)&&h`<button className="chip" onClick=${()=>setI(i-1)}>${T.back}</button>`}${plan&&i===1&&onCancel&&h`<button className="chip" onClick=${onCancel}>${T.cancel}</button>`}<button className="cta" style=${{marginTop:0,flex:1,justifyContent:'center'}} onClick=${()=>last?onDone(g):setI(i+1)}>${i===0?T.start:last?T.go:T.next}</button></div><div className="dem" style=${{textAlign:'center'}}>${T.foot}</div></div></div>`;
+}
+
+/* ===== Learning calendar: store, rule-based planner, UI ===== */
+const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const pd=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const wdOf=s=>pd(s).getDay();const todayS=()=>iso(new Date());const uid=()=>Math.random().toString(36).slice(2,9);
+const fd=s=>s.slice(8)+'.'+s.slice(5,7);
+const SC={math:'#8B5CF6',phys:'#38BDF8',hist:'#F59E0B',read:'#34D399',mlit:'#F472B6'};const scol=e=>SC[e.sid]||'#A78BFA';
+const loadCal=()=>{try{const c=JSON.parse(localStorage.getItem('aicoach_cal'));if(c&&c.ev)return c}catch(e){}return{ev:[],wd:[1,2,3,4,5,6]}};
+const saveCal=c=>{try{localStorage.setItem('aicoach_cal',JSON.stringify(c))}catch(e){}};
+function evDone(e,P){if(e.done)return true;const les=P.lessons||{},w=P.wrong||{};
+ if(e.type==='lesson'&&e.key)return !!(les[e.key]&&les[e.key].x);
+ if(e.type==='review'&&e.src==='ai'&&e.key){const a=e.key.split(':');return !BANK.some(b=>b.s===a[0]&&b.tp===+a[1]&&w[b.id])}
+ if(e.type==='test'&&e.src==='ai'&&e.sid)return (P.res||[]).some(r=>r.s===e.sid&&iso(r.d)>=e.date);
+ return false}
+const usedMin=(c,d,P)=>c.ev.filter(e=>e.date===d&&!evDone(e,P)).reduce((a,e)=>a+e.min,0);
+function nextSlot(c,mins,from,min,P){for(let i=0;i<21;i++){const d=addD(from,i);if(c.wd.includes(wdOf(d))&&usedMin(c,d,P)+min<=mins)return d}return addD(from,1)}
+function wrongBy(P){const w=P.wrong||{},r={};BANK.forEach(b=>{if(w[b.id]){const k=b.s+':'+b.tp;r[k]=(r[k]||0)+1}});return r}
+function genSchedule(pl,c,P){
+ const mins=c.mins||pl.mins,today=todayS();
+ const keep=c.ev.filter(e=>e.src!=='ai'||e.date<today||evDone(e,P));const les=P.lessons||{};
+ const ord=planOrder(pl).filter(k=>!(les[k]&&les[k].x)&&!keep.some(e=>e.type==='lesson'&&e.key===k&&e.date>=today&&!evDone(e,P)));
+ const by={};ord.forEach(k=>{const s=k.split(':')[0];(by[s]=by[s]||[]).push(k)});
+ const q=[];const ss=Object.keys(by);let more=true;while(more){more=false;ss.forEach(s=>{if(by[s].length){q.push(by[s].shift());more=true}})}
+ const rv=wrongBy(P);const rk=Object.keys(rv).sort((a,b)=>rv[b]-rv[a]).filter(k=>!keep.some(e=>e.type==='review'&&e.key===k&&e.date>=today&&!evDone(e,P)));
+ const days=[];for(let i=0;i<21;i++){const d=addD(today,i);if(c.wd.includes(wdOf(d)))days.push(d)}
+ const out=[],pend=[];let ri=0;
+ days.forEach((d,di)=>{let left=mins-keep.filter(e=>e.date===d&&!evDone(e,P)).reduce((a,e)=>a+e.min,0),has=0;
+  const push=o=>{if(left>=o.min||!has){left-=o.min;has=1;out.push({id:uid(),date:d,done:false,src:'ai',remind:true,title:'',...o});return true}return false};
+  if(pend.length)push({type:'test',sid:pend.shift(),min:15});
+  if(ri<rk.length&&di<=ri+1&&push({type:'review',sid:rk[ri].split(':')[0],key:rk[ri],min:10,why:rv[rk[ri]]}))ri++;
+  while(q.length){const k=q[0],s=k.split(':')[0];if(!push({type:'lesson',sid:s,key:k,min:15}))break;q.shift();if(!q.some(z=>z.startsWith(s+':')))pend.push(s);if(left>=5)push({type:'homework',sid:s,key:k,min:5})}});
+ return{...c,ev:keep.concat(out)}}
+function scheduleNow(){try{const pl=JSON.parse(localStorage.getItem('aicoach_plan'));if(!pl)return null;const c=genSchedule(pl,loadCal(),ls());saveCal(c);return c}catch(e){return null}}
+const CL={ru:{title:'Календарь обучения',month:'Месяц',week:'Неделя',list:'Задачи',add:'Занятие',nw:'Новое занятие',ed:'Изменить занятие',mo:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],wd:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],ty:{lesson:'Урок',test:'Тест',homework:'Закрепление',review:'Повторение',custom:'Своё'},gen:'Составить расписание',regen:'Пересчитать расписание',genh:'Планировщик работает по правилам приложения: раскладывает уроки по твоим дням и времени, добавляет повторение ошибок и тесты. Это не подключённый ИИ.',days:'Дни занятий',mins:'Минут в день',sug:'Предложения планировщика',addrev:'Добавить',errs:'ошибок',missed:'Пропущено занятий',moveit:'Перенести',none:'В этот день занятий нет',open:'Открыть',save:'Сохранить',cancel:'Отмена',ttl:'Название (необязательно для уроков)',topic:'Тема',remind:'Напоминание в приложении',ai:'планировщик',m:'мин',wk:'Неделя',mn:'Месяц',okall:'Всё по плану: предложений нет',rem:'Напоминание: сегодня занятий —',tt:'Календарь',emp:'Занятий пока нет. Напиши «составь расписание».',gd:n=>`Готово: в календарь добавлено занятий — ${n}. Их можно изменить в календаре.`,hint:'Это ближайшие занятия. Чтобы пересоздать расписание, напиши «составь расписание».',od:'Просрочено',up:'Ближайшие 30 дней',def:'Моё занятие',rm:'Напомнить',empc:'Календарь пока пуст',nt:'Напоминания работают внутри приложения, без push-уведомлений.',te:'Сегодня занятий нет'},
+kk:{title:'Оқу күнтізбесі',month:'Ай',week:'Апта',list:'Тапсырмалар',add:'Сабақ',nw:'Жаңа сабақ',ed:'Сабақты өзгерту',mo:['Қаңтар','Ақпан','Наурыз','Сәуір','Мамыр','Маусым','Шілде','Тамыз','Қыркүйек','Қазан','Қараша','Желтоқсан'],wd:['Дс','Сс','Ср','Бс','Жм','Сн','Жк'],ty:{lesson:'Сабақ',test:'Тест',homework:'Бекіту',review:'Қайталау',custom:'Өзім'},gen:'Кесте құру',regen:'Кестені қайта есептеу',genh:'Жоспарлаушы қолданба ережелері бойынша жұмыс істейді: сабақтарды күндеріңе орналастырады, қателерді қайталау мен тесттерді қосады. Бұл — қосылған ЖИ емес.',days:'Сабақ күндері',mins:'Күніне минут',sug:'Жоспарлаушы ұсыныстары',addrev:'Қосу',errs:'қате',missed:'Өткізілген сабақ',moveit:'Көшіру',none:'Бұл күні сабақ жоқ',open:'Ашу',save:'Сақтау',cancel:'Болдырмау',ttl:'Атауы (сабақтар үшін міндетті емес)',topic:'Тақырып',remind:'Қолданбадағы еске салу',ai:'жоспарлаушы',m:'мин',wk:'Апта',mn:'Ай',okall:'Бәрі жоспар бойынша: ұсыныс жоқ',rem:'Еске салу: бүгін сабақ —',tt:'Күнтізбе',emp:'Сабақ әлі жоқ. «Кесте құр» деп жаз.',gd:n=>`Дайын: күнтізбеге ${n} сабақ қосылды. Оларды күнтізбеде өзгертуге болады.`,hint:'Бұл — жақын сабақтар. Кестені қайта құру үшін «кесте құр» деп жаз.',od:'Мерзімі өткен',up:'Келесі 30 күн',def:'Менің сабағым',rm:'Еске салу',empc:'Күнтізбе әзірге бос',nt:'Еске салулар қолданба ішінде жұмыс істейді, push-хабарламасыз.',te:'Бүгін сабақ жоқ'}};
+const evT=(e,l)=>{if(e.title)return e.title;const C=CL[l];const t=e.key?tn(e.key.split(':')[0],+e.key.split(':')[1],l):'';const sn=e.sid&&sub(e.sid)?sub(e.sid)[l]:'';return e.type==='lesson'?t:e.type==='review'?C.ty.review+': '+t:e.type==='homework'?C.ty.homework+': '+t:e.type==='test'?C.ty.test+': '+sn:C.def};
+function calReply(lo){if(!/(расписан|календар|күнтізбе|кесте|запланир)/.test(lo))return null;
+ const gen=/(состав|созда|сдела|пересчит|құр|жаса)/.test(lo);let c=loadCal(),n=0;
+ if(gen){const r=scheduleNow();if(r){c=r;n=r.ev.filter(e=>e.src==='ai'&&e.date>=todayS()).length}}
+ const t=todayS(),P=ls();const up=c.ev.filter(e=>e.date>=t&&!evDone(e,P)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).slice(0,4);
+ const f=l=>({t:CL[l].tt,s:up.length?up.map(e=>fd(e.date)+' — '+evT(e,l)+' ('+e.min+' '+CL[l].m+')'):[CL[l].emp],a:gen?CL[l].gd(n):CL[l].hint});
+ return{e:{ru:f('ru'),kk:f('kk')}}}
+function weekStats(c,P,ref){const ws=addD(ref,-((wdOf(ref)+6)%7)),we=addD(ws,6);const es=c.ev.filter(e=>e.date>=ws&&e.date<=we);return{tot:es.length,dn:es.filter(e=>evDone(e,P)).length}}
+function WkLine({lang}){const c=loadCal(),P=ls();const w=weekStats(c,P,todayS());return h`<div className="mut" style=${{marginBottom:8}}>${lang==='ru'?`На этой неделе выполнено ${w.dn} из ${w.tot} занятий`:`Осы аптада ${w.tot} сабақтың ${w.dn}-і орындалды`}</div>`}
+function CalEntry({lang,open}){const C=CL[lang];const c=loadCal(),P=ls();const t=todayS();const td=c.ev.filter(e=>e.date===t&&!evDone(e,P));const w=weekStats(c,P,t);
+ return h`<div className="card light hv" style=${{marginTop:14,display:'flex',alignItems:'center',gap:14}} onClick=${open}><div className="ic"><${Ic} n="calendar"/></div><div style=${{flex:1,minWidth:0}}><b>${C.title}</b><div className="mut">${c.ev.length?(lang==='ru'?`Сегодня: ${td.length} · на неделе ${w.dn}/${w.tot}`:`Бүгін: ${td.length} · аптада ${w.dn}/${w.tot}`):C.empc}</div></div><${Ic} n="chevr"/></div>`}
+function WeekStrip({lang,open}){const C=CL[lang];const c=loadCal(),P=ls();const t=todayS();const ws=addD(t,-((wdOf(t)+6)%7));const td=c.ev.filter(e=>e.date===t&&!evDone(e,P)&&e.remind);
+ return h`<div className="card light hv o3" onClick=${open}><div style=${{display:'flex',justifyContent:'space-between',alignItems:'center'}}><b><${Ic} n="calendar"/> ${C.title}</b><${Ic} n="chevr"/></div>
+ <div className="wk">${[0,1,2,3,4,5,6].map(i=>{const d=addD(ws,i);const es=c.ev.filter(e=>e.date===d);return h`<div key=${d} className=${'wdc'+(d===t?' today':'')}><small>${C.wd[i]}</small><span className="dn">${pd(d).getDate()}</span><div className="dots">${es.slice(0,3).map(e=>h`<i key=${e.id} style=${{background:scol(e),opacity:evDone(e,P)?.35:1}}></i>`)}</div></div>`})}</div>
+ <div className="mut" style=${{marginTop:8}}>${td.length?h`<${Ic} n="bell" s=${15}/> ${C.rem} ${td.length}`:c.ev.length?C.te:C.empc}</div></div>`}
+
+function Cal({lang,plan,nav,askAI}){
+ const C=CL[lang];const [c,setC]=useState(loadCal);const sv=f=>setC(p=>{const n=f(p);saveCal(n);return n});
+ const P=ls();const today=todayS();const [vw,setVw]=useState('month');const [cur,setCur]=useState(today);const [fm,setFm]=useState(null);const mins=c.mins||plan.mins;
+ const yr=+cur.slice(0,4),mo=+cur.slice(5,7);const done=e=>evDone(e,P);const auto=e=>!e.done&&done(e);
+ const evs=d=>c.ev.filter(e=>e.date===d).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+ const tog=e=>sv(p=>({...p,ev:p.ev.map(x=>x.id===e.id?{...x,done:!x.done}:x)}));const del=e=>sv(p=>({...p,ev:p.ev.filter(x=>x.id!==e.id)}));
+ const openEv=e=>{const a=(e.key||':').split(':');if(e.type==='lesson'||e.type==='review')nav({v:'lesson',sid:a[0],tp:+a[1]});else if(e.type==='test')nav({v:'tool',tool:1,sid:e.sid});else if(e.type==='homework')nav({v:'tool',tool:0,sid:e.sid});else if(e.sid)nav({v:'subj',sid:e.sid})};
+ const wq=wrongBy(P);const rvs=Object.keys(wq).filter(k=>!c.ev.some(e=>e.type==='review'&&e.key===k&&e.date>=today&&!done(e)));
+ const missed=c.ev.filter(e=>e.date<today&&!done(e)&&e.type!=='custom');
+ const lowS=(()=>{const by={};(P.res||[]).slice(0,6).forEach(r=>{(by[r.s]=by[r.s]||[]).push(r)});return Object.keys(by).map(k=>{const a=by[k].reduce((x,r)=>x+r.c,0),n=by[k].reduce((x,r)=>x+r.n,0);return{s:k,p:n?Math.round(100*a/n):100}}).filter(x=>x.p<60&&!c.ev.some(e=>e.type==='test'&&e.sid===x.s&&e.date>=today&&!done(e)))})();
+ const addTs=x=>sv(p=>({...p,ev:[...p.ev,{id:uid(),date:nextSlot(p,mins,today,15,ls()),type:'test',sid:x.s,key:'',title:'',min:15,done:false,src:'ai',remind:true}]}));
+ const addRv=k=>sv(p=>({...p,ev:[...p.ev,{id:uid(),date:nextSlot(p,mins,today,10,ls()),type:'review',sid:k.split(':')[0],key:k,title:'',min:10,done:false,src:'ai',remind:true,why:wq[k]}]}));
+ const moveM=()=>sv(p=>{let q=p;missed.forEach(m=>{const d=nextSlot(q,mins,today,m.min,ls());q={...q,ev:q.ev.map(x=>x.id===m.id?{...x,date:d}:x)}});return q});
+ const newF=()=>setFm({id:'',date:cur,time:'',sid:'math',tp:0,type:'lesson',title:'',min:15,remind:true});
+ const saveF=()=>{const k=(fm.type==='custom'||fm.type==='test'||!fm.sid)?'':fm.sid+':'+(fm.tp||0);const e={...fm,id:fm.id||uid(),src:fm.src||'user',done:!!fm.done,key:k,title:fm.type==='custom'&&!fm.title?C.def:fm.title};sv(p=>({...p,ev:p.ev.some(x=>x.id===e.id)?p.ev.map(x=>x.id===e.id?e:x):[...p.ev,e]}));setFm(null);setCur(e.date)};
+ const Row=e=>h`<div key=${e.id} className="er"><button className=${'ck'+(done(e)?' on':'')} disabled=${auto(e)} onClick=${()=>tog(e)}>${done(e)?h`<${Ic} n="check" s=${16}/>`:null}</button>
+  <div style=${{flex:1,minWidth:0}}><div style=${{fontWeight:600,opacity:done(e)?.55:1,textDecoration:done(e)?'line-through':'none'}}><i className="sdot" style=${{background:scol(e)}}></i>${evT(e,lang)}</div>
+  <div className="mut" style=${{fontSize:12}}>${C.ty[e.type]}${e.time?' · '+e.time:''} · ${e.min} ${C.m}${e.why?' · '+e.why+' '+C.errs:''}${e.src==='ai'?' · '+C.ai:''}${e.remind?' · ':''}${e.remind?h`<${Ic} n="bell" s=${12}/>`:null}</div>
+  <div className="eacts">${(e.type!=='custom'||e.sid)&&h`<button className="chip" onClick=${()=>openEv(e)}>${C.open}</button>`}${e.key&&h`<button className="chip" title="AI" onClick=${()=>{const a=e.key.split(':');askAI('simple',a[0],+a[1])}}><${Ic} n="sparkles" s=${14}/></button>`}<button className="ib sm" onClick=${()=>setFm({...e,tp:e.key?+e.key.split(':')[1]:0})}><${Ic} n="pencil" s=${15}/></button><button className="ib sm" onClick=${()=>del(e)}><${Ic} n="trash" s=${15}/></button></div></div></div>`;
+ const ws=addD(cur,-((wdOf(cur)+6)%7));const first=new Date(yr,mo-1,1);const off=(first.getDay()+6)%7;
+ const mEv=c.ev.filter(e=>e.date.slice(0,7)===cur.slice(0,7));const wS=weekStats(c,P,cur);
+ const pg=(n)=>vw==='week'?setCur(addD(cur,7*n)):setCur(iso(new Date(yr,mo-1+n,1)));
+ const nav2=h`<div style=${{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}><button className="ib" onClick=${()=>pg(-1)}><${Ic} n="chevl"/></button><b>${vw==='week'?fd(ws)+' – '+fd(addD(ws,6)):C.mo[mo-1]+' '+yr}</b><button className="ib" onClick=${()=>pg(1)}><${Ic} n="chevr"/></button></div>`;
+ const dot=e=>h`<i key=${e.id} style=${{background:scol(e),opacity:done(e)?.35:1}}></i>`;
+ let left;
+ if(vw==='month')left=h`<div>${nav2}<div className="mg">${[0,1,2,3,4,5,6].map(i=>h`<div key=${i} className="wh">${C.wd[i]}</div>`)}${Array.from({length:42},(_,i)=>{const d=addD(iso(first),i-off);const es=evs(d);return h`<button key=${d} className=${'dc'+(d===today?' today':'')+(d===cur?' sel':'')+(pd(d).getMonth()!==mo-1?' out':'')} onClick=${()=>setCur(d)}><span className="dn">${pd(d).getDate()}</span><div className="dots">${es.slice(0,3).map(dot)}</div></button>`})}</div>
+  <div className="mut" style=${{marginTop:10}}>${C.mn}: ${mEv.filter(done).length} / ${mEv.length}</div><div className="bar"><i style=${{width:(mEv.length?Math.round(100*mEv.filter(done).length/mEv.length):0)+'%'}}></i></div></div>`;
+ else if(vw==='week')left=h`<div>${nav2}${[0,1,2,3,4,5,6].map(i=>{const d=addD(ws,i);const es=evs(d);const dn=es.filter(done).length;return h`<div key=${d} className=${'wr'+(d===today?' today':'')+(d===cur?' sel':'')} onClick=${()=>setCur(d)}><div className="wdn"><small>${C.wd[i]}</small><b>${pd(d).getDate()}</b></div><div style=${{flex:1,minWidth:0}}>${es.length?es.map(e=>h`<div key=${e.id} className="ec" style=${{'--c':scol(e),opacity:done(e)?.55:1}}>${evT(e,lang)}</div>`):h`<span className="mut">—</span>`}${es.length?h`<div className="bar"><i style=${{width:Math.round(100*dn/es.length)+'%'}}></i></div>`:null}</div></div>`})}
+  <div className="mut" style=${{marginTop:10}}>${C.wk}: ${wS.dn} / ${wS.tot}</div><div className="bar"><i style=${{width:(wS.tot?Math.round(100*wS.dn/wS.tot):0)+'%'}}></i></div></div>`;
+ else{const od=c.ev.filter(e=>e.date<today&&!done(e)).sort((a,b)=>a.date<b.date?-1:1);const upd=c.ev.filter(e=>e.date>=today&&e.date<=addD(today,30)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);const gr={};upd.forEach(e=>(gr[e.date]=gr[e.date]||[]).push(e));
+  left=h`<div>${od.length?h`<div className="sec" style=${{marginTop:0}}>${C.od}</div>`:null}${od.map(Row)}<div className="sec">${C.up}</div>${Object.keys(gr).length?Object.keys(gr).map(d=>h`<div key=${d}><div className="mut" style=${{marginTop:8}}>${C.wd[(wdOf(d)+6)%7]}, ${fd(d)}</div>${gr[d].map(Row)}</div>`):h`<div className="mut">${C.empc}</div>`}</div>`}
+ const chip=(on,f,t,k)=>h`<button key=${k} className=${'chip'+(on?' on':'')} onClick=${f}>${t}</button>`;
+ const F=fm&&h`<div className="card" style=${{marginBottom:14,display:'grid',gap:10}}><b>${c.ev.some(x=>x.id===fm.id)?C.ed:C.nw}</b>
+  <input className="inpt" placeholder=${C.ttl} value=${fm.title||''} onChange=${e=>setFm({...fm,title:e.target.value})}/>
+  <div style=${{display:'flex',gap:8}}><input className="inpt" type="date" value=${fm.date} onChange=${e=>e.target.value&&setFm({...fm,date:e.target.value})}/><input className="inpt" type="time" value=${fm.time||''} onChange=${e=>setFm({...fm,time:e.target.value})}/></div>
+  <div className="opts" style=${{margin:0}}>${Object.keys(C.ty).map(t=>chip(fm.type===t,()=>setFm({...fm,type:t}),C.ty[t],t))}</div>
+  <div className="opts" style=${{margin:0}}>${S.map(s=>chip(fm.sid===s.id,()=>setFm({...fm,sid:fm.sid===s.id&&fm.type==='custom'?'':s.id}),s[lang],s.id))}</div>
+  ${fm.sid&&fm.type!=='custom'&&fm.type!=='test'&&h`<div className="opts" style=${{margin:0}}>${[0,1].map(t=>chip((fm.tp||0)===t,()=>setFm({...fm,tp:t}),tn(fm.sid,t,lang),t))}</div>`}
+  <div style=${{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}} className="stepper"><button onClick=${()=>setFm({...fm,min:Math.max(5,fm.min-5)})}>−</button><b>${fm.min} ${C.m}</b><button onClick=${()=>setFm({...fm,min:Math.min(180,fm.min+5)})}>+</button>${chip(fm.remind,()=>setFm({...fm,remind:!fm.remind}),h`<${Ic} n="bell" s=${15}/> ${C.rm}`,'r')}</div>
+  <div style=${{display:'flex',gap:8}}><button className="send" style=${{padding:'11px 20px'}} onClick=${saveF}>${C.save}</button><button className="chip" onClick=${()=>setFm(null)}>${C.cancel}</button></div></div>`;
+ const dayEv=evs(cur);
+ return h`<div className="calw"><div className="calh"><div><h1 className="h1">${C.title}</h1><div className="mut">${C.nt}</div></div>
+  <div style=${{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><div className="seg">${[['month',C.month],['week',C.week],['list',C.list]].map(a=>h`<button key=${a[0]} className=${vw===a[0]?'on':''} onClick=${()=>setVw(a[0])}>${a[1]}</button>`)}</div><button className="send" style=${{padding:'10px 16px',height:40}} onClick=${newF}><${Ic} n="plus" s=${16}/> ${C.add}</button></div></div>
+  <div className="calg"><div className="card light">${left}</div>
+  <div className="calr">${F}${vw!=='list'&&h`<div className="card"><div style=${{display:'flex',justifyContent:'space-between',alignItems:'center'}}><b>${C.wd[(wdOf(cur)+6)%7]}, ${fd(cur)}</b></div>${dayEv.length?dayEv.map(Row):h`<div className="mut" style=${{marginTop:6}}>${C.none}</div>`}</div>`}
+  <div className="card"><b><${Ic} n="sparkles"/> ${C.sug}</b><div className="mut" style=${{fontSize:12,margin:'4px 0 8px'}}>${C.genh}</div>
+   ${rvs.map(k=>h`<div key=${k} className="trow"><span style=${{flex:1}}>${C.ty.review}: ${tn(k.split(':')[0],+k.split(':')[1],lang)} · ${wq[k]} ${C.errs}</span><button className="chip" onClick=${()=>addRv(k)}>${C.addrev}</button></div>`)}
+   ${lowS.map(x=>h`<div key=${'t'+x.s} className=\"trow\"><span style=${{flex:1}}>${C.ty.test}: ${sub(x.s)[lang]} · ${x.p}%</span><button className=\"chip\" onClick=${()=>addTs(x)}>${C.addrev}</button></div>`)}
+   ${missed.length?h`<div className="trow"><span style=${{flex:1}}>${C.missed}: ${missed.length}</span><button className="chip" onClick=${moveM}>${C.moveit}</button></div>`:null}${!rvs.length&&!missed.length&&!lowS.length?h`<div className="mut">${C.okall}</div>`:null}
+   <button className="send" style=${{padding:'11px 20px',marginTop:10}} onClick=${()=>sv(p=>genSchedule(plan,p,ls()))}>${c.ev.length?C.regen:C.gen}</button></div>
+  <div className="card"><b>${C.days}</b><div className="opts" style=${{margin:'8px 0'}}>${[1,2,3,4,5,6,0].map((d,i)=>chip(c.wd.includes(d),()=>sv(p=>({...p,wd:p.wd.includes(d)?(p.wd.length>1?p.wd.filter(z=>z!==d):p.wd):[...p.wd,d]})),C.wd[i],d))}</div>
+   <div className="stepper" style=${{display:'flex',alignItems:'center',gap:10}}><span className="mut">${C.mins}</span><button onClick=${()=>sv(p=>({...p,mins:Math.max(15,mins-15)}))}>−</button><b>${mins}</b><button onClick=${()=>sv(p=>({...p,mins:Math.min(240,mins+15)}))}>+</button></div></div></div></div></div>`;
+}
+
+function App(){
+ const [lang,setLang]=useState('ru');const [pg,setPg]=useState(0);const [subj,setSubj]=useState('math');
+ 
+ const [chats,setChats]=useState({});const [plan,setPlan0]=useState(()=>{try{return JSON.parse(localStorage.getItem('aicoach_plan'))}catch(e){return null}});const [onb,setOnb]=useState(false);const [pv,setPv]=useState(null);const [pre,setPre]=useState(null);const [col,setCol0]=useState(()=>{try{return localStorage.getItem('aicoach_col')==='1'}catch(e){return false}});const setCol=v=>{setCol0(v);try{localStorage.setItem('aicoach_col',v?'1':'0')}catch(e){}};const [et,setEt]=useState(0);const [pf,setPf0]=useState(()=>{try{return JSON.parse(localStorage.getItem('aicoach_pf'))||PF0}catch(e){return PF0}});const setPf=f=>setPf0(p=>{const n=typeof f==='function'?f(p):f;try{localStorage.setItem('aicoach_pf',JSON.stringify(n))}catch(e){}return n});const L=D[lang];const ic=['home','bookopen','sparkles','user'];
+ useEffect(()=>{document.documentElement.lang=lang==='ru'?'ru':'kk'},[lang]);
+ const go=n=>{setPg(n);window.scrollTo(0,0)};
+ const ent=n=>{setPv(n==='cal'?{v:'cal'}:{v:'tool',tool:n});go(2)};const cal=()=>{setPv({v:'cal'});go(2)};
+ const askAI=(kind,sid,tp,qid)=>{setSubj(sid);if(kind==='ask'||kind==='task'){const ti=tn(sid,tp,lang);setPre({n:Date.now(),t:lang==='ru'?(kind==='ask'?`Вопрос по теме «${ti}»: `:`Разбери задачу по теме «${ti}»: `):(kind==='ask'?`«${ti}» тақырыбы бойынша сұрақ: `:`«${ti}» тақырыбы бойынша есепті талда: `)})}else{const r=mkAI(kind,sid,tp,qid,lang);setChats(c=>{const cur=c[sid]||[{r:'a',hello:1}];return{...c,[sid]:[...cur,{r:'u',q:r.user,id:Math.random()},{r:'a',id:Math.random(),e:r.entry}]}})}go(1)};
+ const view=[h`<${Home} L=${L} lang=${lang} go=${go} pick=${sid=>{setPv({v:'subj',sid});go(2)}} prep=${v=>{setPv(v);go(2)}} ent=${ent} askAI=${askAI} pf=${pf} plan=${plan} cal=${cal}/>`,
+ h`<${Tutor} L=${L} lang=${lang} subj=${subj} setSubj=${setSubj} onAsk=${()=>{}} chats=${chats} setChats=${setChats} ent=${ent} pre=${pre}/>`,
+ h`<${Prep} key=${JSON.stringify(pv)} L=${L} lang=${lang} plan=${plan} v0=${pv} askAI=${askAI}/>`,null,
+ h`<${Profile} L=${L} lang=${lang} pf=${pf} setPf=${setPf} go=${go} plan=${plan} onb=${()=>setOnb(true)} cal=${cal}/>`,
+ h`<${PetPick} lang=${lang} pf=${pf} setPf=${setPf} go=${go}/>`,h`<${Editor} L=${L} lang=${lang} pf=${pf} setPf=${setPf} go=${go}/>`][pg];
+ if(!plan||onb)return h`<${Onb} lang=${lang} setLang=${setLang} plan=${plan} onCancel=${plan?()=>setOnb(false):null} onDone=${p=>{try{localStorage.setItem('aicoach_plan',JSON.stringify(p))}catch(e){}setPlan0(p);setOnb(false);setPv(null);setPg(0)}}/>`;
+ return h`<div className="app">
+ <aside className=${'side'+(col?' col':'')}><div className="sh"><div className="logo"><b><${Ic} n="sparkles"/></b><span className="lt">AI Coach</span></div><button className="ib sm" title="Menu" onClick=${()=>setCol(!col)}><${Ic} n=${col?'chevr':'chevl'}/></button></div>${L.nav.map((n,i)=>h`<button key=${i} title=${n} className=${'nav'+(NG[i].includes(pg)?' on':'')} onClick=${()=>{setPv(null);go(NP[i])}}><span><${Ic} n=${ic[i]} s=${22}/></span><span className="nl">${n}</span></button>`)}<div style=${{flex:1}}></div><button className=${'sbp'+(pg>=4?' on':'')} onClick=${()=>{setPv(null);go(4)}}>${pf.pet?h`<${PetArt} id=${pf.pet} o=${pf.o} size=${46}/>`:h`<span className="av sm">${(pf.name||'?').charAt(0).toUpperCase()}</span>`}<span className="nl"><b>${pf.name}</b><small>${PL[lang].lv} ${gstat().lv}</small></span></button></aside>
+ <main className="main"><div className="top"><div className="logo" style=${{margin:0,marginRight:'auto',display:'flex'}}><b><${Ic} n="sparkles"/></b>AI Coach</div><button className="ib" title="Profile" onClick=${()=>{setPv(null);go(4)}}><${Ic} n="user"/></button><div className="seg">${['ru','kk'].map(l=>h`<button key=${l} className=${lang===l?'on':''} onClick=${()=>setLang(l)}>${l==='ru'?'RU':'ҚАЗ'}</button>`)}</div></div><div key=${pg} className="pg">${view}</div></main>
+ <nav className="tb">${L.nav.map((n,i)=>h`<button key=${i} className=${NG[i].includes(pg)?'on':''} onClick=${()=>{setPv(null);go(NP[i])}}><span><${Ic} n=${ic[i]} s=${22}/></span>${n.split(' ')[0]}</button>`)}</nav>
+ </div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
+</script>
+</body>
+</html>
